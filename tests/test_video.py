@@ -96,7 +96,7 @@ async def test_plex_episode_resolved_on_the_server(hass, freezer, trakt, plex):
         {
             "show": {
                 "title": "Station Eleven",
-                "ids": {"tmdb": "105001", "tvdb": "370001"},
+                "ids": {"tmdb": 105001, "tvdb": 370001},
             },
             "episode": {"season": 1, "number": 5},
             "progress": 0.0,
@@ -108,7 +108,7 @@ async def test_plex_episode_resolved_on_the_server(hass, freezer, trakt, plex):
     await wait(hass, freezer, 10)
     sent = trakt.posted("/sync/history")
     assert len(sent) == 1
-    assert sent[0]["episodes"][0]["ids"] == {"imdb": "tt1111111", "tvdb": "8500001"}
+    assert sent[0]["episodes"][0]["ids"] == {"imdb": "tt1111111", "tvdb": 8500001}
 
     # Plex players become unavailable as soon as playback ends.
     hass.states.async_set(PLAYER, "unavailable")
@@ -148,7 +148,7 @@ async def test_plex_movie_without_a_server_is_found_by_title_and_year(
     show(hass, position=6000, media_duration=7200, **PLEX_MOVIE)
     await wait(hass, freezer, 10)
     assert trakt.posted("/sync/history")[0]["movies"][0]["ids"] == {
-        "trakt": "9001",
+        "trakt": 9001,
         "imdb": "tt2222222",
     }
 
@@ -170,7 +170,7 @@ async def test_plex_episode_without_a_server_is_found_by_show_season_episode(
                 {
                     "title": "Station Eleven",
                     "year": 2021,
-                    "ids": {"trakt": "500"},
+                    "ids": {"trakt": 500},
                     "seasons": [
                         {
                             "number": 1,

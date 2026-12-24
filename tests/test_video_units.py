@@ -154,7 +154,7 @@ def test_bodies_sent_to_trakt():
         "shows": [
             {
                 "title": "Dark",
-                "ids": {"tvdb": "9"},
+                "ids": {"tvdb": 9},
                 "seasons": [
                     {"number": 1, "episodes": [{"number": 2, "watched_at": "T"}]}
                 ],

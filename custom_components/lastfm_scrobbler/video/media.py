@@ -38,6 +38,14 @@ def normalize(title: str) -> str:
     return " ".join(re.sub(r"[^\w\s]", " ", text).split())
 
 
+def ids_body(ids: Ids) -> dict[str, str | int]:
+    """Write ids the way Trakt documents them: numbers, except IMDb."""
+    return {
+        kind: int(value) if kind != "imdb" and value.isdecimal() else value
+        for kind, value in ids
+    }
+
+
 @dataclass(frozen=True)
 class Media:
     """A movie or an episode, identified well enough for Trakt."""
@@ -72,7 +80,7 @@ class Media:
         if self.kind == MOVIE:
             return {"movie": self._described()}
         if not self.ids and self.episode_ids:
-            return {"episode": {"ids": dict(self.episode_ids)}}
+            return {"episode": {"ids": ids_body(self.episode_ids)}}
         return {
             "show": self._described(),
             "episode": {"season": self.season, "number": self.number},
@@ -85,7 +93,7 @@ class Media:
         if self.episode_ids:
             # The ids of the episode itself are the surest match.
             return {
-                "episodes": [{"ids": dict(self.episode_ids), "watched_at": watched_at}]
+                "episodes": [{"ids": ids_body(self.episode_ids), "watched_at": watched_at}]
             }
         episode = {"number": self.number, "watched_at": watched_at}
         season = {"number": self.season, "episodes": [episode]}
@@ -96,7 +104,7 @@ class Media:
         if self.year:
             item["year"] = self.year
         if self.ids:
-            item["ids"] = dict(self.ids)
+            item["ids"] = ids_body(self.ids)
         return item
 
 

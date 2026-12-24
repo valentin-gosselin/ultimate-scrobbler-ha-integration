@@ -22,7 +22,7 @@ from homeassistant.util import dt as dt_util
 
 from ..const import DOMAIN
 from .const import CONF_TAKEOVER, OLD_DOMAIN
-from .media import ID_KINDS, make_ids
+from .media import ID_KINDS, ids_body, make_ids
 from .trakt import TraktError, TraktNotFound
 
 DATA_VIDEO: HassKey[dict[str, ConfigEntry]] = HassKey(f"{DOMAIN}_video")
@@ -117,7 +117,7 @@ async def _post(entry: ConfigEntry, path: str, body: dict[str, Any]) -> Any:
 def _item(data: dict[str, Any]) -> dict[str, Any]:
     item: dict[str, Any] = {key: data[key] for key in ("title", "year") if data.get(key)}
     if ids := make_ids(data):
-        item["ids"] = dict(ids)
+        item["ids"] = ids_body(ids)
     return item
 
 

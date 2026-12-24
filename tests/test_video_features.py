@@ -159,7 +159,7 @@ async def test_actions(hass, trakt):
         blocking=True,
     )
     assert trakt.posted("/sync/watchlist") == [
-        {"shows": [{"title": "Dark", "year": 2017, "ids": {"tvdb": "334824"}}]}
+        {"shows": [{"title": "Dark", "year": 2017, "ids": {"tvdb": 334824}}]}
     ]
     await call(
         DOMAIN,
@@ -185,12 +185,12 @@ async def test_actions(hass, trakt):
         {
             "shows": [
                 {
-                    "ids": {"trakt": "2"},
+                    "ids": {"trakt": 2},
                     "seasons": [{"number": 1, "episodes": [{"number": 3}]}],
                 }
             ]
         },
-        {"episodes": [{"ids": {"tvdb": "9"}}]},
+        {"episodes": [{"ids": {"tvdb": 9}}]},
         {"movies": [{"title": "Heat"}]},
     ]
     with pytest.raises(ServiceValidationError):
@@ -326,7 +326,7 @@ async def test_history_import_uses_the_real_time(hass, trakt, plex, paris):
     body = trakt.posted("/sync/history")[0]
     # 21:30 in Paris is 19:30 UTC, whatever the zone of Home Assistant.
     assert body["movies"][0]["watched_at"] == "2026-07-14T19:30:00.000Z"
-    assert body["movies"][0]["ids"] == {"imdb": "tt2222222", "tmdb": "222"}
+    assert body["movies"][0]["ids"] == {"imdb": "tt2222222", "tmdb": 222}
     assert body["episodes"][0]["watched_at"] == "2026-07-14T19:30:00.000Z"
     # Only the owner of the token, never the other users of the server.
     assert {call[1] for call in plex.history_calls} == {1}
