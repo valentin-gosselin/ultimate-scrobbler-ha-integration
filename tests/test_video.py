@@ -403,3 +403,13 @@ async def test_nothing_watched_elsewhere_raises_nothing(hass, freezer, trakt):
         freezer.tick(86400)
         await wait(hass, freezer, 70)
     assert not ir.async_get(hass).issues
+
+
+async def test_title_lookup_during_an_outage_is_the_one_thing_lost(hass, freezer, trakt):
+    """Stated in the readme: what needs Trakt to be recognised cannot wait for it."""
+    trakt.status = 503
+    entry = await setup_video(hass, match_by_title=True)
+    show(hass, media_title="Heat", year=1995, media_content_type="movie", media_duration=6000)
+    await wait(hass, freezer, 5990)
+    assert entry.runtime_data.pending == 0
+    assert "Trakt could not be asked" in entry.runtime_data.decisions[PLAYER]

@@ -8,7 +8,7 @@ LastFM Scrobbler becomes **Ultimate Scrobbler**: the same integration, rewritten
 
 ### Added
 - **Movies and shows**: a second kind of scrobbler sends what you watch to **Trakt**, with the "watching" status, from Plex, Jellyfin, Emby and Kodi players, and from any other player that exposes enough to identify what plays. It is added from the first setup step and is separate from music: nothing new is installed or shown for people who only scrobble music.
-- **Plex**: sign in with Plex, choose your libraries, and send to Trakt what you watched without Home Assistant seeing it, automatically or with `import_plex_history`, with the real dates and without duplicates.
+- **Plex**: sign in with Plex, choose your libraries, and send to Trakt what you watched without Home Assistant seeing it, automatically or with `import_plex_history`, with the real dates, and without importing again what was scrobbled live.
 - **Trakt sensors** (upcoming, next to watch, watchlist, stats, recommendations, status), the `custom:trakt-card` dashboard card, and the actions `add_to_watchlist`, `remove_from_watchlist`, `mark_watched`, `refresh_data` and `report_playback`.
 - **Takeover of Trakt Scrobbler** in one confirmation: account, options, Plex server, entity ids with their history and last sync date. The old integration is disabled, not removed, its actions keep answering under their old name, and everything can be given back from the options.
 - A repair notice when the players you follow stay silent for two weeks while others show movies or episodes.

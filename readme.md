@@ -4,9 +4,9 @@ Scrobble what plays on your Home Assistant media players: **music** to Last.fm, 
 
 > **Already using LastFM Scrobbler? Nothing to do.** This is the same integration under a new name. Update, restart, and your scrobblers keep their accounts, their options, their entities and the listens that were waiting. Nothing new is installed or shown unless you add movies and shows yourself.
 
-- **Counts what you really played.** Time is measured: skipping ahead does not count, pausing and resuming is still one play, and playing something again counts again.
+- **Counts what you really played.** For music, listening time is measured: skipping ahead does not count, pausing and resuming is still one play, and playing a track again counts again. For movies and shows, the position reached is what counts, and skipping to it does not: see the options below.
 - **One playback, one scrobble.** The same playback often shows up on several entities (Music Assistant, a universal player, a Plex client...). The integration follows what plays, not the entities.
-- **Nothing is lost.** When a service is down, scrobbles are saved, survive a restart, and are sent later with their original time.
+- **Nothing is lost.** When a service is down, scrobbles are saved, survive a restart, and are sent later with their original time. One exception: a movie or an episode that has to be looked up on Trakt by its title cannot be recognised while Trakt is down, and is then not scrobbled.
 - **Only when you want.** Scrobble only when you are home, or when a switch is on.
 - **Music and video stay apart.** They are two separate scrobblers. A problem with Trakt or Plex never stops your music from being scrobbled.
 
@@ -104,7 +104,7 @@ Open **Configure** on the scrobbler.
 | --- | --- |
 | Media players | Players to follow. |
 | Follow all media players | Follow every player, including those added later, except the ones you exclude. |
-| Counts as watched after | Share of the movie or the episode to watch. Time really watched is measured, so skipping to the end does not count. |
+| Counts as watched after | Position to reach in the movie or the episode. A viewing may start anywhere, since the beginning may have been seen another day, but at least half of what lies between where it started and that position must really have been watched: skipping to the end does not count. A jump during the first minute is taken for the search of where you had stopped. |
 | Watching | Also show on Trakt what is playing now. |
 | Find by title | See the table above. On by default for new setups. |
 | Conditions | Scrobble only when all these entities agree, a person being home for example. |
@@ -117,10 +117,15 @@ If the players you follow stay silent for two weeks while other players show mov
 
 With a Plex server connected, what you watched on Plex without Home Assistant seeing it (on a phone, away from home) can be sent to Trakt too, with the real dates:
 
-- **Automatic sync**, every 6 hours by default, or with the button **Sync Plex history**.
+- **Automatic sync**, every 6 hours by default and after a restart when it is due, or with the button **Sync Plex history**.
 - **`lastfm_scrobbler.import_plex_history`** for the past, from the date you choose. With `dry_run`, nothing is sent: what would be added is counted, and listed in the logs.
 
-Only your own Plex account is read, and what Trakt already has is skipped: an item is not added again when Trakt holds the same one at about the same time.
+Only your own Plex account is read. Trakt accepts the same item twice, so a Plex line is skipped when it is a viewing already known:
+
+- Trakt holds the same item up to 30 minutes after the date of Plex, or before it by up to the length of the item (30 minutes at least): a viewing scrobbled live is dated when it counted, and Plex dates it near the end;
+- this scrobbler counted that viewing itself, for as long as it went on, even the next day, and whether or not Trakt has received it yet.
+
+Two limits follow. A second viewing started right after the first one, and not seen by Home Assistant, is taken for the same viewing. And if the end of a movie is watched more than its length after it counted, on a player Home Assistant does not see, Plex dates it too late to be recognised and it is added a second time.
 
 ### Sensors and dashboard card
 
@@ -171,7 +176,7 @@ What happens to the rest:
 
 ## Going back to 1.6.0
 
-Music scrobblers work with 1.6.0 as before. Remove the movies and shows scrobbler first (give it back to Trakt Scrobbler if it came from there): 1.6.0 does not know what it is.
+Music scrobblers with a Last.fm account work with 1.6.0 as before. Remove the movies and shows scrobbler first (give it back to Trakt Scrobbler if it came from there): 1.6.0 does not know what it is. A music scrobbler created without a Last.fm account cannot go back to 1.6.0 either, which only knows Last.fm.
 
 ## Troubleshooting
 
