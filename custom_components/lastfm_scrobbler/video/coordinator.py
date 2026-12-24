@@ -8,6 +8,7 @@ from typing import Any
 
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
+from homeassistant.exceptions import ConfigEntryAuthFailed
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
 from homeassistant.util import dt as dt_util
 
@@ -23,7 +24,7 @@ from .const import (
     GROUPS,
     group_option,
 )
-from .trakt import TraktClient, TraktError, TraktNotFound
+from .trakt import TraktAuthError, TraktClient, TraktError, TraktNotFound
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -71,6 +72,9 @@ class TraktCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         for group in sorted(self._groups):
             try:
                 data |= await readers[group]()
+            except TraktAuthError as err:
+                # Home Assistant then asks the user to connect again.
+                raise ConfigEntryAuthFailed(str(err)) from err
             except (TraktError, TraktNotFound) as err:
                 failures.append(f"{group}: {err}")
         if failures and not data:

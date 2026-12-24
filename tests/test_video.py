@@ -79,6 +79,8 @@ async def test_plex_episode_resolved_on_the_server(hass, freezer, trakt, plex):
     plex_player(hass)
     await setup_video(hass, **PLEX)
     show(hass, media_duration=2700, **PLEX_EPISODE)
+    # The server is asked in a thread: let it answer before time moves.
+    await hass.async_block_till_done(wait_background_tasks=True)
     await wait(hass, freezer, 60)
 
     state = hass.states.get(SCROBBLER)

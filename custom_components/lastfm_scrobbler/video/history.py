@@ -26,7 +26,7 @@ from .trakt import TraktClient, TraktError, TraktNotFound
 _LOGGER = logging.getLogger(__name__)
 
 SAME_VIEWING = timedelta(minutes=30)
-SHIFT_TOLERANCE = timedelta(minutes=2)
+SHIFT_TOLERANCE = timedelta(minutes=5)
 # How far before the start date Trakt is read, to see the lines around it.
 MARGIN = timedelta(days=1)
 PAGE_SIZE = 1000

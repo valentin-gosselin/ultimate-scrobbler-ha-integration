@@ -92,6 +92,9 @@ class VideoScrobbler:
             config.get(CONF_MATCH_BY_TITLE, False),
         )
         self.delivery: Delivery = Delivery(QUEUE, TraktDestination(self.client))
+        # Set by the setup of the entry.
+        self.coordinator: Any = None
+        self.settings: dict[str, Any] = {}
         self.last_sync: datetime | None = None
         # Why each player is scrobbled or not, for the diagnostics.
         self.decisions: dict[str, str] = {}

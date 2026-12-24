@@ -494,3 +494,24 @@ async def test_both_kinds_side_by_side(hass, freezer, lastfm, trakt):
     await hass.config_entries.async_remove(video.entry_id)
     await hass.async_block_till_done()
     assert music.state is ConfigEntryState.LOADED
+
+
+async def test_plexapi_is_installed_on_demand_in_the_version_of_core(hass):
+    from custom_components.lastfm_scrobbler.video import plex as plex_module  # noqa: PLC0415
+
+    hass.config.skip_pip = False
+    with patch.object(plex_module, "async_process_requirements") as install:
+        await plex_module.async_ensure_plexapi(hass)
+    (requirement,) = install.call_args.args[2]
+    # Whatever the core Plex integration pins, so that both can live together.
+    assert requirement.startswith("PlexAPI==")
+    assert install.call_args.args[1] == DOMAIN
+
+
+async def test_refused_account_asks_to_sign_in_again_from_the_sensors(hass, trakt):
+    trakt.status = 401
+    trakt.refresh_status = 401
+    entry = await setup_video(hass, enable_stats=True)
+    assert entry.state is ConfigEntryState.LOADED
+    flows = hass.config_entries.flow.async_progress_by_handler(DOMAIN)
+    assert [flow["context"]["source"] for flow in flows] == ["reauth"]
