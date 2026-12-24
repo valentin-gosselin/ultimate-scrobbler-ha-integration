@@ -96,6 +96,8 @@ class _Session:
     heard: float = 0.0
     position: float | None = None
     counted: bool = False
+    # Player the track is followed on.
+    player: str | None = None
     providers: frozenset[str] = frozenset()
 
 
@@ -159,6 +161,7 @@ class Tracker:
 
         session.last_seen = now
         session.position = leader.position
+        session.player = leader.player
         session.providers |= {
             item.provider
             for item in seen
@@ -184,9 +187,8 @@ class Tracker:
         if not seen:
             return None
         leader = seen[0]
-        if self.sticky and self.current:
-            key = self.current.key
-            leader = next((item for item in seen if item.track.key == key), leader)
+        if self.sticky and self.current and self._current:
+            leader = self._sticky_leader(self._current, seen) or leader
         # Another view of the same playback can reveal that it is excluded.
         same = [item for item in seen if item.track.key == leader.track.key]
         sure = any(item.allowed and item.track.duration for item in same)
@@ -197,6 +199,21 @@ class Tracker:
             # A guess that a fuller view of the same track contradicts.
             return next(item for item in same if item.allowed and item.track.duration)
         return leader
+
+    @staticmethod
+    def _sticky_leader(session: _Session, seen: list[Observation]) -> Observation | None:
+        """Stay on the current track, on the player it is followed on."""
+        key = session.track.key
+        followed = next((item for item in seen if item.player == session.player), None)
+        if followed and followed.track.key != key:
+            # That player moved on: whoever still shows the track lags or is stuck.
+            return followed
+        same = [item for item in seen if item.track.key == key]
+        if followed and followed.position is not None:
+            return followed
+        # A player giving its position is a better guide than one that does not.
+        moving = next((item for item in same if item.position is not None), None)
+        return moving or followed or (same[0] if same else None)
 
     def _session_for(self, seen: Observation, now: float, startup: bool) -> _Session:
         for session in (self._current, self._previous):

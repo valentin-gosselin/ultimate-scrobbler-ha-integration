@@ -286,3 +286,27 @@ def test_guess_stands_when_no_view_has_a_duration():
             Observation("mass", jingle, elapsed, allowed=False, guessed=True),
         )
     assert sim.listens == []
+
+
+@pytest.mark.parametrize("stuck_first", [False, True])
+def test_stuck_mirror_does_not_block_the_next_tracks_when_following_all(stuck_first):
+    sim = Sim(sticky=True)
+    for title in ("One", "Two", "Three", "Four"):
+        for elapsed in range(0, 200, 10):
+            seen = [
+                Observation("mass", track(title, 200), elapsed),
+                Observation("cast", track("One", None), None),
+            ]
+            sim.step(*reversed(seen) if stuck_first else seen)
+    assert sim.titles == ["One", "Two", "Three", "Four"]
+
+
+def test_following_all_still_keeps_the_current_track():
+    sim = Sim(sticky=True)
+    sim.play(track("Mine"), 60, player="z_hifi")
+    for elapsed in range(70, 250, 10):
+        sim.step(
+            Observation("a_kitchen", track("Other"), elapsed - 70),
+            Observation("z_hifi", track("Mine"), elapsed),
+        )
+    assert sim.titles == ["Mine"]
