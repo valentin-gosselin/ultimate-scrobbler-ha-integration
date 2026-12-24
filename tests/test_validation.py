@@ -44,7 +44,7 @@ def test_manifest_is_what_existing_installations_expect():
     assert manifest["version"] == "2.0.0"
     assert manifest["config_flow"] is True
     # Nothing new is installed for people who only scrobble music.
-    assert manifest["requirements"] == ["requests", "pylast"]
+    assert manifest["requirements"] == ["pylast"]
     assert manifest["dependencies"] == []
     allowed = {
         "domain", "name", "after_dependencies", "documentation", "dependencies",

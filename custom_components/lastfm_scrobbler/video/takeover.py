@@ -16,6 +16,7 @@ from homeassistant.config_entries import (
     ConfigEntryDisabler,
     ConfigEntryState,
 )
+from homeassistant.const import STATE_UNAVAILABLE
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers import device_registry as dr
@@ -130,6 +131,11 @@ def _move(
             unique_id = _old_unique_id(
                 old, entity.unique_id.removeprefix(f"{new.entry_id}_")
             )
+        # A stopped entity still shows as unavailable, and older versions of
+        # Home Assistant then refuse to move it. It comes back once loaded.
+        state = hass.states.get(entity.entity_id)
+        if state is not None and state.state == STATE_UNAVAILABLE:
+            hass.states.async_remove(entity.entity_id)
         entities.async_update_entity_platform(
             entity.entity_id,
             target.domain,

@@ -428,16 +428,28 @@ async def test_deleting_the_new_entry_leaves_working_tokens(
 async def test_takeover_on_an_older_home_assistant(
     hass, hass_storage, trakt, old_integration
 ):
-    """Before devices had a single config entry, they were moved in two calls."""
+    """Older versions move devices in two calls, and refuse unavailable entities."""
     await old_installation(hass, hass_storage)
     update = dr.DeviceRegistry.async_update_device
+    move = er.EntityRegistry.async_update_entity_platform
+    for entity_id in ENTITIES:
+        hass.states.async_set(entity_id, "unavailable", {"restored": True})
+
+    def strict(self, entity_id, *args, **changes):
+        state = hass.states.get(entity_id)
+        if state is not None and state.state != "unknown":
+            raise ValueError("Only entities that haven't been loaded can be migrated")
+        return move(self, entity_id, *args, **changes)
 
     def older(self, device_id, **changes):
         if "new_config_entry_id" in changes:
             raise TypeError("unexpected keyword argument 'new_config_entry_id'")
         return update(self, device_id, **changes)
 
-    with patch.object(dr.DeviceRegistry, "async_update_device", older):
+    with (
+        patch.object(dr.DeviceRegistry, "async_update_device", older),
+        patch.object(er.EntityRegistry, "async_update_entity_platform", strict),
+    ):
         new = (await take_over(hass))["result"]
     assert new.state is ConfigEntryState.LOADED
     assert_moved(hass, new)
