@@ -20,7 +20,6 @@ from typing import Any
 import pylast
 import voluptuous as vol
 from homeassistant.config_entries import (
-    SOURCE_INTEGRATION_DISCOVERY,
     SOURCE_REAUTH,
     SOURCE_RECONFIGURE,
     ConfigEntry,
@@ -448,6 +447,12 @@ class ScrobblerConfigFlow(
                 data_schema=vol.Schema({}),
                 description_placeholders=placeholders,
             )
+        # Chosen from the menu while Home Assistant also shows it as discovered:
+        # this flow goes on, and the other one is closed when the entry exists.
+        await self.async_set_unique_id(
+            f"takeover_{old.entry_id}", raise_on_progress=False
+        )
+        self._abort_if_unique_id_configured()
         try:
             data = await takeover.async_prepare(self.hass, old)
         except TraktAuthError:
@@ -458,8 +463,6 @@ class ScrobblerConfigFlow(
             return self.async_abort(
                 reason="takeover_failed", description_placeholders={"error": str(err)}
             )
-        if self.source != SOURCE_INTEGRATION_DISCOVERY:
-            await self.async_set_unique_id(f"takeover_{old.entry_id}")
         return self.async_create_entry(title=old.title, data=data)
 
     async def async_step_music(

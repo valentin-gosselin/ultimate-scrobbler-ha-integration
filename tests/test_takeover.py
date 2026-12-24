@@ -231,6 +231,28 @@ async def test_takeover_is_offered_by_itself(hass, hass_storage, trakt, old_inte
     assert_moved(hass, result["result"])
 
 
+async def test_menu_while_it_is_also_discovered(
+    hass, hass_storage, trakt, old_integration
+):
+    """The menu works while Home Assistant shows the same offer as discovered."""
+    old = await old_installation(hass, hass_storage)
+    assert await async_setup_component(hass, DOMAIN, {})
+    await hass.async_block_till_done()
+    assert len(hass.config_entries.flow.async_progress_by_handler(DOMAIN)) == 1
+
+    flow = await hass.config_entries.flow.async_init(DOMAIN, context={"source": "user"})
+    flow = await hass.config_entries.flow.async_configure(
+        flow["flow_id"], {"next_step_id": "takeover"}
+    )
+    flow = await hass.config_entries.flow.async_configure(flow["flow_id"], {})
+    await hass.async_block_till_done()
+
+    assert flow["type"] is FlowResultType.CREATE_ENTRY
+    assert old.disabled_by is ConfigEntryDisabler.USER
+    # The discovered offer is gone.
+    assert not hass.config_entries.flow.async_progress_by_handler(DOMAIN)
+
+
 async def test_nothing_offered_once_done_or_disabled(hass, hass_storage, trakt):
     old = await old_installation(hass, hass_storage, loaded=False)
     await hass.config_entries.async_set_disabled_by(OLD_ID, ConfigEntryDisabler.USER)

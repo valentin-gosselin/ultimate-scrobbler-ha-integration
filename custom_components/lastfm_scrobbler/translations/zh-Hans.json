@@ -1,6 +1,5 @@
 {
   "config": {
-    "title": "Ultimate Scrobbler",
     "error": {
       "auth_failed": "授权失败。请确认你已在 Last.fm 页面点击「是，允许访问」，然后再次提交。",
       "cannot_connect": "无法连接到该服务。请检查地址后重试。",
@@ -248,7 +247,6 @@
     }
   },
   "options": {
-    "title": "Ultimate Scrobbler",
     "error": {
       "plex_not_authorized_yet": "Plex 尚未确认。请打开链接并登录，然后再次提交。",
       "plex_cannot_connect": "无法连接 Plex 服务器。请检查地址后重试。"

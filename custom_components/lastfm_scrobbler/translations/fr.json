@@ -1,6 +1,5 @@
 {
   "config": {
-    "title": "Ultimate Scrobbler",
     "error": {
       "auth_failed": "Autorisation échouée. Vérifiez que vous avez bien cliqué sur « Oui, autoriser l'accès » sur la page Last.fm, puis validez à nouveau.",
       "cannot_connect": "Le service est injoignable. Vérifiez l'adresse et réessayez.",
@@ -248,7 +247,6 @@
     }
   },
   "options": {
-    "title": "Ultimate Scrobbler",
     "error": {
       "plex_not_authorized_yet": "Plex n'a pas encore confirmé. Ouvrez le lien, connectez-vous, puis validez à nouveau.",
       "plex_cannot_connect": "Le serveur Plex est injoignable. Vérifiez l'adresse et réessayez."

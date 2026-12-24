@@ -1,6 +1,5 @@
 {
   "config": {
-    "title": "Ultimate Scrobbler",
     "error": {
       "auth_failed": "Autorizzazione non riuscita. Assicurati di aver cliccato «Sì, consenti l'accesso» sulla pagina di Last.fm, poi invia di nuovo.",
       "cannot_connect": "Impossibile raggiungere il servizio. Controlla l'indirizzo e riprova.",
@@ -248,7 +247,6 @@
     }
   },
   "options": {
-    "title": "Ultimate Scrobbler",
     "error": {
       "plex_not_authorized_yet": "Plex non ha ancora confermato. Apri il link, accedi, poi invia di nuovo.",
       "plex_cannot_connect": "Impossibile raggiungere il server Plex. Controlla l'indirizzo e riprova."
