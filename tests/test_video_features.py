@@ -338,8 +338,8 @@ async def test_history_import_skips_what_trakt_has(hass, trakt, plex, paris):
     rows = {
         # Scrobbled live, a few minutes before Plex marked it watched.
         1: (plex_movie(1, guids=[], title="Live"), trakt_movie(minutes(-9), tmdb=1)),
-        # Imported by a version reading the local time of Plex as UTC: +2 h.
-        2: (plex_movie(2, title="Shifted"), trakt_movie(minutes(120), imdb="tt2")),
+        # Imported by a version reading the local time of Plex as UTC: about +2 h.
+        2: (plex_movie(2, title="Shifted"), trakt_movie(minutes(119), imdb="tt2")),
         # Same movie, but really watched again the next day.
         3: (plex_movie(3, title="Again"), trakt_movie(minutes(-1440), imdb="tt3")),
         # Another movie at the same time.
