@@ -6,10 +6,10 @@
       "cannot_connect": "无法连接到该服务。请检查地址后重试。",
       "invalid_token": "该令牌被拒绝。",
       "invalid_auth": "用户名或密码错误。",
-      "code_expired": "This code is no longer valid. Here is a new one.",
-      "not_authorized_yet": "Trakt has not received the code yet. Enter it on the Trakt page, then submit again.",
-      "plex_not_authorized_yet": "Plex has not confirmed yet. Open the link, sign in, then submit again.",
-      "plex_cannot_connect": "The Plex server could not be reached. Check the address and try again."
+      "code_expired": "此代码已失效。这是一个新代码。",
+      "not_authorized_yet": "Trakt 尚未收到代码。请在 Trakt 页面输入代码，然后再次提交。",
+      "plex_not_authorized_yet": "Plex 尚未确认。请打开链接并登录，然后再次提交。",
+      "plex_cannot_connect": "无法连接 Plex 服务器。请检查地址后重试。"
     },
     "step": {
       "user": {
@@ -17,8 +17,8 @@
         "description": "您想记录什么？",
         "menu_options": {
           "music": "音乐",
-          "video": "Movies and shows",
-          "takeover": "Take over my Trakt Scrobbler installation"
+          "video": "电影和剧集",
+          "takeover": "接管我的 Trakt Scrobbler 安装"
         }
       },
       "music": {
@@ -80,106 +80,106 @@
         "description": "Last.fm 拒绝了已保存的会话。收听记录已保留，重新连接账户后会发送。"
       },
       "video": {
-        "title": "Movies and shows",
-        "description": "What you watch is sent to your Trakt account. Connect it first.",
+        "title": "电影和剧集",
+        "description": "你观看的内容会发送到你的 Trakt 账户。请先连接账户。",
         "menu_options": {
-          "trakt": "Connect with Trakt (recommended)",
-          "trakt_own": "Advanced: use my own Trakt app"
+          "trakt": "连接 Trakt（推荐）",
+          "trakt_own": "高级：使用我自己的 Trakt 应用"
         }
       },
       "trakt_own": {
-        "title": "Use my own Trakt app",
-        "description": "Create an app at {apps_url} and copy its client ID and client secret here.",
+        "title": "使用我自己的 Trakt 应用",
+        "description": "在 {apps_url} 创建一个应用，并将其客户端 ID 和客户端密钥复制到此处。",
         "data": {
-          "client_id": "Client ID",
-          "client_secret": "Client secret"
+          "client_id": "客户端 ID",
+          "client_secret": "客户端密钥"
         }
       },
       "trakt": {
-        "title": "Connect with Trakt",
-        "description": "1. Open {url} and enter this code: **{code}**\n\n2. Come back here and submit to finish."
+        "title": "连接 Trakt",
+        "description": "1. 打开 {url} 并输入此代码：**{code}**\n\n2. 返回此处并提交以完成。"
       },
       "trakt_reauth": {
-        "title": "Connect Trakt again",
-        "description": "Trakt refuses the saved session. What you watched is kept and will be sent once your account is connected again."
+        "title": "重新连接 Trakt",
+        "description": "Trakt 拒绝了已保存的会话。你看过的内容已保留，账户重新连接后会立即发送。"
       },
       "video_behaviour": {
-        "title": "What to scrobble",
-        "description": "Choose the players to follow. A movie or an episode counts once this share of it has been watched.",
+        "title": "要 scrobble 的内容",
+        "description": "选择要跟踪的播放器。电影或剧集观看到此比例后即计为已看。",
         "data": {
-          "name": "Name",
-          "media_players": "Media players to follow (ordered by priority)",
-          "all_players": "Follow ALL media players (ignores the selection above)",
-          "excluded_players": "Players never to follow",
-          "scrobble_percentage": "Counts as watched after",
-          "update_watching": "Also show what I am watching on Trakt",
-          "match_by_title": "Find by title what players do not identify",
-          "check_entity": "Optional: only scrobble when ALL selected entities are \"positive\" (person=home, switch=on, etc.)"
+          "name": "名称",
+          "media_players": "要跟踪的媒体播放器（按优先级排序）",
+          "all_players": "跟踪所有媒体播放器（忽略上方选择）",
+          "excluded_players": "从不跟踪的播放器",
+          "scrobble_percentage": "观看到此比例后计为已看",
+          "update_watching": "同时在 Trakt 上显示我正在观看的内容",
+          "match_by_title": "按标题查找播放器无法识别的内容",
+          "check_entity": "可选：仅当所有所选实体均为「正向」时才 scrobble（人=在家，开关=开 等）"
         },
         "data_description": {
-          "all_players": "Players added later are followed too.",
-          "excluded_players": "Only used when all players are followed.",
-          "match_by_title": "For players that give a title but no identifier. A movie needs its year or its length, an episode needs its show, season and number. Scrobbled only when Trakt has exactly one match. Plex, Jellyfin, Emby and Kodi players never need this.",
-          "check_entity": "For example a person, so that nothing is scrobbled while you are away."
+          "all_players": "之后添加的播放器也会被跟踪。",
+          "excluded_players": "仅在跟踪所有播放器时使用。",
+          "match_by_title": "适用于只提供标题而不提供标识符的播放器。电影需要年份或时长，剧集需要剧名、季和集数。只有当 Trakt 恰好有一个匹配项时才会 scrobble。Plex、Jellyfin、Emby 和 Kodi 播放器从不需要此功能。",
+          "check_entity": "例如某个人，这样你不在家时就不会 scrobble 任何内容。"
         }
       },
       "plex": {
-        "title": "Plex (optional)",
-        "description": "With your Plex server, what you watch is identified for sure, and what you watched outside Home Assistant can be sent to Trakt too.",
+        "title": "Plex（可选）",
+        "description": "有了你的 Plex 服务器，就能准确识别你观看的内容，未经过 Home Assistant 观看的内容也可以发送到 Trakt。",
         "menu_options": {
-          "plex_sign_in": "Sign in with Plex (recommended)",
-          "plex_manual": "Enter the server address and a token",
-          "plex_skip": "Continue without Plex"
+          "plex_sign_in": "使用 Plex 登录（推荐）",
+          "plex_manual": "输入服务器地址和令牌",
+          "plex_skip": "不使用 Plex 继续"
         }
       },
       "plex_sign_in": {
-        "title": "Sign in with Plex",
-        "description": "1. Open this link and sign in: {url}\n\n2. Come back here and submit."
+        "title": "使用 Plex 登录",
+        "description": "1. 打开此链接并登录：{url}\n\n2. 返回此处并提交。"
       },
       "plex_server": {
-        "title": "Plex server",
-        "description": "Choose your server, or type its address.",
+        "title": "Plex 服务器",
+        "description": "选择你的服务器，或输入其地址。",
         "data": {
-          "plex_server_url": "Server"
+          "plex_server_url": "服务器"
         }
       },
       "plex_manual": {
-        "title": "Plex server",
-        "description": "Enter the address of your server, for example {example_url}, and a Plex token.",
+        "title": "Plex 服务器",
+        "description": "输入你的服务器地址（例如 {example_url}）和一个 Plex 令牌。",
         "data": {
-          "plex_server_url": "Server address",
-          "plex_token": "Plex token"
+          "plex_server_url": "服务器地址",
+          "plex_token": "Plex 令牌"
         }
       },
       "plex_libraries": {
-        "title": "Plex libraries and history",
-        "description": "Choose what is read from your Plex server.",
+        "title": "Plex 资料库和历史记录",
+        "description": "选择从你的 Plex 服务器读取哪些内容。",
         "data": {
-          "plex_libraries": "Libraries to use",
-          "auto_sync_history": "Send my Plex watch history to Trakt automatically",
-          "auto_sync_interval_hours": "Check the Plex history every",
-          "import_on_setup": "Import my past Plex history now",
-          "import_start_date": "Import from this date"
+          "plex_libraries": "要使用的资料库",
+          "auto_sync_history": "自动将我的 Plex 历史记录发送到 Trakt",
+          "auto_sync_interval_hours": "检查 Plex 历史记录的间隔",
+          "import_on_setup": "立即导入我过去的 Plex 历史记录",
+          "import_start_date": "从此日期开始导入"
         },
         "data_description": {
-          "plex_libraries": "Leave empty to use all of them.",
-          "auto_sync_history": "Covers what you watch on Plex without Home Assistant seeing it. Only your own Plex account, and never twice.",
-          "import_start_date": "Leave empty to import everything. What Trakt already has is skipped."
+          "plex_libraries": "留空则使用全部。",
+          "auto_sync_history": "涵盖你在 Plex 上观看但 Home Assistant 没有看到的内容。仅限你自己的 Plex 账户，且绝不重复。",
+          "import_start_date": "留空则导入全部。Trakt 已有的内容会被跳过。"
         }
       },
       "takeover": {
-        "title": "Take over Trakt Scrobbler",
-        "description": "Ultimate Scrobbler now does everything Trakt Scrobbler did. Submit to move \"{name}\" here: your Trakt account, settings, Plex server, entities with their history, and the date of the last sync.\n\nNothing has to be configured again, and your dashboards and automations keep working. Trakt Scrobbler is only disabled, not removed: you can give everything back to it from the options of the new entry."
+        "title": "接管 Trakt Scrobbler",
+        "description": "Ultimate Scrobbler 现在可以完成 Trakt Scrobbler 的全部功能。提交后会将「{name}」迁移到这里：你的 Trakt 账户、设置、Plex 服务器、实体及其历史记录，以及上次同步的日期。\n\n无需重新配置任何内容，你的仪表盘和自动化会继续工作。Trakt Scrobbler 只是被停用，不会被删除：你可以在新条目的选项中把一切交还给它。"
       }
     },
     "abort": {
       "cannot_connect": "无法连接到该服务。请检查地址后重试。",
       "reauth_successful": "你的 Last.fm 账户已重新连接。",
-      "already_configured": "Already done.",
-      "trakt_reauth_successful": "Your Trakt account is connected again.",
-      "nothing_to_take_over": "There is no Trakt Scrobbler installation to take over.",
-      "takeover_auth": "Trakt refuses the session saved by Trakt Scrobbler. Connect your account again there first, or set up movies and shows from scratch. Nothing was changed.",
-      "takeover_failed": "The takeover could not be done: {error}. Nothing was changed."
+      "already_configured": "已经完成。",
+      "trakt_reauth_successful": "你的 Trakt 账户已重新连接。",
+      "nothing_to_take_over": "没有可接管的 Trakt Scrobbler 安装。",
+      "takeover_auth": "Trakt 拒绝了 Trakt Scrobbler 保存的会话。请先在那里重新连接账户，或者从头设置电影和剧集。未做任何更改。",
+      "takeover_failed": "接管未能完成：{error}。未做任何更改。"
     },
     "flow_title": "{name}"
   },
@@ -250,12 +250,12 @@
   "options": {
     "title": "Ultimate Scrobbler",
     "error": {
-      "plex_not_authorized_yet": "Plex has not confirmed yet. Open the link, sign in, then submit again.",
-      "plex_cannot_connect": "The Plex server could not be reached. Check the address and try again."
+      "plex_not_authorized_yet": "Plex 尚未确认。请打开链接并登录，然后再次提交。",
+      "plex_cannot_connect": "无法连接 Plex 服务器。请检查地址后重试。"
     },
     "step": {
       "init": {
-        "title": "Edit scrobbler",
+        "title": "编辑 scrobbler",
         "data": {
           "scrobble_percentage": "在播放曲目达到此百分比后进行 scrobble。",
           "update_now_playing": "同时更新「正在播放」信息",
@@ -269,87 +269,87 @@
         "description": "更改此 scrobbler 的行为。你的账户保持不变。"
       },
       "video": {
-        "title": "Movies and shows",
+        "title": "电影和剧集",
         "menu_options": {
-          "behaviour": "Players and rules",
-          "sensors": "Trakt sensors",
-          "plex_sign_in": "Connect a Plex server (sign in)",
-          "plex_manual": "Connect a Plex server (address and token)",
-          "plex_change": "Plex libraries and automatic sync",
-          "plex_remove": "Disconnect the Plex server",
-          "give_back": "Give everything back to Trakt Scrobbler"
+          "behaviour": "播放器和规则",
+          "sensors": "Trakt 传感器",
+          "plex_sign_in": "连接 Plex 服务器（登录）",
+          "plex_manual": "连接 Plex 服务器（地址和令牌）",
+          "plex_change": "Plex 资料库和自动同步",
+          "plex_remove": "断开 Plex 服务器",
+          "give_back": "将一切交还给 Trakt Scrobbler"
         }
       },
       "behaviour": {
-        "title": "Players and rules",
+        "title": "播放器和规则",
         "data": {
-          "media_players": "Media players to follow (ordered by priority)",
-          "all_players": "Follow ALL media players (ignores the selection above)",
-          "excluded_players": "Players never to follow",
-          "scrobble_percentage": "Counts as watched after",
-          "update_watching": "Also show what I am watching on Trakt",
-          "match_by_title": "Find by title what players do not identify",
-          "check_entity": "Optional: only scrobble when ALL selected entities are \"positive\" (person=home, switch=on, etc.)"
+          "media_players": "要跟踪的媒体播放器（按优先级排序）",
+          "all_players": "跟踪所有媒体播放器（忽略上方选择）",
+          "excluded_players": "从不跟踪的播放器",
+          "scrobble_percentage": "观看到此比例后计为已看",
+          "update_watching": "同时在 Trakt 上显示我正在观看的内容",
+          "match_by_title": "按标题查找播放器无法识别的内容",
+          "check_entity": "可选：仅当所有所选实体均为「正向」时才 scrobble（人=在家，开关=开 等）"
         },
         "data_description": {
-          "all_players": "Players added later are followed too.",
-          "excluded_players": "Only used when all players are followed.",
-          "match_by_title": "For players that give a title but no identifier. A movie needs its year or its length, an episode needs its show, season and number. Scrobbled only when Trakt has exactly one match. Plex, Jellyfin, Emby and Kodi players never need this.",
-          "check_entity": "For example a person, so that nothing is scrobbled while you are away."
+          "all_players": "之后添加的播放器也会被跟踪。",
+          "excluded_players": "仅在跟踪所有播放器时使用。",
+          "match_by_title": "适用于只提供标题而不提供标识符的播放器。电影需要年份或时长，剧集需要剧名、季和集数。只有当 Trakt 恰好有一个匹配项时才会 scrobble。Plex、Jellyfin、Emby 和 Kodi 播放器从不需要此功能。",
+          "check_entity": "例如某个人，这样你不在家时就不会 scrobble 任何内容。"
         }
       },
       "sensors": {
-        "title": "Trakt sensors",
-        "description": "Choose what is read from Trakt. Each group adds sensors usable in dashboards.",
+        "title": "Trakt 传感器",
+        "description": "选择从 Trakt 读取哪些内容。每一组都会添加可在仪表盘中使用的传感器。",
         "data": {
-          "enable_upcoming": "Upcoming shows and movies",
-          "enable_next_to_watch": "Next episodes to watch",
-          "enable_watchlist": "Watchlist",
-          "enable_stats": "Statistics",
-          "enable_recommendations": "Recommendations",
-          "upcoming_days": "Upcoming: look ahead"
+          "enable_upcoming": "即将播出的剧集和电影",
+          "enable_next_to_watch": "接下来要看的剧集",
+          "enable_watchlist": "待看清单",
+          "enable_stats": "统计",
+          "enable_recommendations": "推荐",
+          "upcoming_days": "即将播出：向后查看"
         }
       },
       "give_back": {
-        "title": "Give everything back to Trakt Scrobbler",
-        "description": "Submit to move the account, the entities and their history back to Trakt Scrobbler and enable it again. This entry is then removed."
+        "title": "将一切交还给 Trakt Scrobbler",
+        "description": "提交后会将账户、实体及其历史记录交还给 Trakt Scrobbler 并重新启用它。随后此条目会被删除。"
       },
       "plex_sign_in": {
-        "title": "Sign in with Plex",
-        "description": "1. Open this link and sign in: {url}\n\n2. Come back here and submit."
+        "title": "使用 Plex 登录",
+        "description": "1. 打开此链接并登录：{url}\n\n2. 返回此处并提交。"
       },
       "plex_server": {
-        "title": "Plex server",
-        "description": "Choose your server, or type its address.",
+        "title": "Plex 服务器",
+        "description": "选择你的服务器，或输入其地址。",
         "data": {
-          "plex_server_url": "Server"
+          "plex_server_url": "服务器"
         }
       },
       "plex_manual": {
-        "title": "Plex server",
-        "description": "Enter the address of your server, for example {example_url}, and a Plex token.",
+        "title": "Plex 服务器",
+        "description": "输入你的服务器地址（例如 {example_url}）和一个 Plex 令牌。",
         "data": {
-          "plex_server_url": "Server address",
-          "plex_token": "Plex token"
+          "plex_server_url": "服务器地址",
+          "plex_token": "Plex 令牌"
         }
       },
       "plex_libraries": {
-        "title": "Plex libraries and history",
-        "description": "Choose what is read from your Plex server.",
+        "title": "Plex 资料库和历史记录",
+        "description": "选择从你的 Plex 服务器读取哪些内容。",
         "data": {
-          "plex_libraries": "Libraries to use",
-          "auto_sync_history": "Send my Plex watch history to Trakt automatically",
-          "auto_sync_interval_hours": "Check the Plex history every"
+          "plex_libraries": "要使用的资料库",
+          "auto_sync_history": "自动将我的 Plex 历史记录发送到 Trakt",
+          "auto_sync_interval_hours": "检查 Plex 历史记录的间隔"
         },
         "data_description": {
-          "plex_libraries": "Leave empty to use all of them.",
-          "auto_sync_history": "Covers what you watch on Plex without Home Assistant seeing it. Only your own Plex account, and never twice."
+          "plex_libraries": "留空则使用全部。",
+          "auto_sync_history": "涵盖你在 Plex 上观看但 Home Assistant 没有看到的内容。仅限你自己的 Plex 账户，且绝不重复。"
         }
       }
     },
     "abort": {
-      "give_back_failed": "Giving back could not be done: {error}. Nothing was changed.",
-      "given_back": "Everything is back in Trakt Scrobbler.",
+      "give_back_failed": "交还未能完成：{error}。未做任何更改。",
+      "given_back": "一切已回到 Trakt Scrobbler。",
       "cannot_connect": "无法连接到该服务。请检查地址后重试。"
     }
   },
@@ -363,12 +363,12 @@
       "description": "Music Assistant 通过 {plugins} 将相同的收听记录发送到同一服务，因此通过 Music Assistant 播放的曲目会被计算两次。\n\n请在 Music Assistant 设置中停用此插件；如果想保留它，请从此 scrobbler 中排除 Music Assistant 播放器。如果使用的是不同账户，可以忽略此警告。"
     },
     "followed_players_silent": {
-      "title": "Nothing to scrobble from the followed players for {days} days",
-      "description": "The players followed by \"{entry}\" have shown no movie or episode for {days} days, while others did: {players}.\n\nIf you now watch on these, add them in the options of \"{entry}\", or turn on \"Follow ALL media players\". You can ignore this warning if those players are not yours."
+      "title": "所跟踪的播放器已有 {days} 天没有可 scrobble 的内容",
+      "description": "「{entry}」跟踪的播放器已有 {days} 天没有播放任何电影或剧集，而其他播放器有：{players}。\n\n如果你现在用这些播放器观看，请在「{entry}」的选项中添加它们，或开启「跟踪所有媒体播放器」。如果这些播放器不是你的，可以忽略此警告。"
     },
     "takeover_failed": {
-      "title": "Trakt Scrobbler could not be taken over",
-      "description": "Moving Trakt Scrobbler to \"{entry}\" failed: {error}.\n\nEverything was put back: Trakt Scrobbler works as before. Reload \"{entry}\" to try again, or delete it to keep Trakt Scrobbler."
+      "title": "无法接管 Trakt Scrobbler",
+      "description": "将 Trakt Scrobbler 迁移到「{entry}」失败：{error}。\n\n一切已恢复原状：Trakt Scrobbler 照常工作。重新加载「{entry}」以重试，或删除它以保留 Trakt Scrobbler。"
     }
   },
   "selector": {
@@ -383,265 +383,265 @@
   "entity": {
     "sensor": {
       "upcoming_shows": {
-        "name": "Upcoming shows"
+        "name": "即将播出的剧集"
       },
       "upcoming_movies": {
-        "name": "Upcoming movies"
+        "name": "即将上映的电影"
       },
       "next_to_watch": {
-        "name": "Next to watch"
+        "name": "接下来观看"
       },
       "watchlist": {
-        "name": "Watchlist"
+        "name": "待看清单"
       },
       "stats": {
-        "name": "Stats"
+        "name": "统计"
       },
       "reco_shows": {
-        "name": "Recommended shows"
+        "name": "推荐剧集"
       },
       "reco_movies": {
-        "name": "Recommended movies"
+        "name": "推荐电影"
       },
       "status": {
-        "name": "Status",
+        "name": "状态",
         "state": {
-          "ok": "OK",
-          "degraded": "Needs attention"
+          "ok": "正常",
+          "degraded": "需要关注"
         }
       }
     },
     "button": {
       "sync_history": {
-        "name": "Sync Plex history"
+        "name": "同步 Plex 历史记录"
       }
     }
   },
   "exceptions": {
     "no_video_entry": {
-      "message": "No scrobbler for movies and shows is running with this ID."
+      "message": "没有使用此 ID 运行的电影和剧集 scrobbler。"
     },
     "trakt_failed": {
-      "message": "Trakt did not accept the request: {error}"
+      "message": "Trakt 未接受请求：{error}"
     },
     "episode_needs_ids": {
-      "message": "Give an identifier: the one of the show with season and episode, or the one of the episode."
+      "message": "请提供一个标识符：剧集所属剧的标识符加上季和集，或该集本身的标识符。"
     }
   },
   "services": {
     "import_plex_history": {
-      "name": "Import Plex history",
-      "description": "Sends what you watched on Plex since a date to Trakt, with the real dates. What Trakt already has is skipped.",
+      "name": "导入 Plex 历史记录",
+      "description": "将你自某个日期起在 Plex 上观看的内容连同真实日期发送到 Trakt。Trakt 已有的内容会被跳过。",
       "fields": {
         "start_date": {
-          "name": "Start date",
-          "description": "Only what was watched from this date on. The last 30 days when empty."
+          "name": "开始日期",
+          "description": "仅包含此日期及之后观看的内容。留空则为最近 30 天。"
         },
         "dry_run": {
-          "name": "Dry run",
-          "description": "When on, nothing is sent: what would be added is counted, and listed in the log."
+          "name": "试运行",
+          "description": "开启后不会发送任何内容：会统计将要添加的项目，并在日志中列出。"
         },
         "config_entry_id": {
           "name": "Scrobbler",
-          "description": "ID of the config entry to use. Only needed with several Trakt accounts."
+          "description": "要使用的配置条目 ID。仅在有多个 Trakt 账户时需要。"
         }
       }
     },
     "add_to_watchlist": {
-      "name": "Add to watchlist",
-      "description": "Adds a movie or a show to your Trakt watchlist.",
+      "name": "添加到待看清单",
+      "description": "将一部电影或剧集添加到你的 Trakt 待看清单。",
       "fields": {
         "config_entry_id": {
           "name": "Scrobbler",
-          "description": "ID of the config entry to use. Only needed with several Trakt accounts."
+          "description": "要使用的配置条目 ID。仅在有多个 Trakt 账户时需要。"
         },
         "media_type": {
-          "name": "Media type",
-          "description": "What kind of item this is."
+          "name": "媒体类型",
+          "description": "这是哪一类项目。"
         },
         "title": {
-          "name": "Title",
-          "description": "Title, used by Trakt when no identifier is given."
+          "name": "标题",
+          "description": "标题，未提供标识符时由 Trakt 使用。"
         },
         "year": {
-          "name": "Year",
-          "description": "Release year."
+          "name": "年份",
+          "description": "上映年份。"
         },
         "trakt": {
           "name": "Trakt ID",
-          "description": "Identifier on Trakt."
+          "description": "在 Trakt 上的标识符。"
         },
         "imdb": {
           "name": "IMDb ID",
-          "description": "Identifier on IMDb, such as tt0113277."
+          "description": "在 IMDb 上的标识符，例如 tt0113277。"
         },
         "tmdb": {
           "name": "TMDB ID",
-          "description": "Identifier on TMDB."
+          "description": "在 TMDB 上的标识符。"
         },
         "tvdb": {
           "name": "TVDB ID",
-          "description": "Identifier on TVDB."
+          "description": "在 TVDB 上的标识符。"
         }
       }
     },
     "remove_from_watchlist": {
-      "name": "Remove from watchlist",
-      "description": "Removes a movie or a show from your Trakt watchlist.",
+      "name": "从待看清单移除",
+      "description": "将一部电影或剧集从你的 Trakt 待看清单中移除。",
       "fields": {
         "config_entry_id": {
           "name": "Scrobbler",
-          "description": "ID of the config entry to use. Only needed with several Trakt accounts."
+          "description": "要使用的配置条目 ID。仅在有多个 Trakt 账户时需要。"
         },
         "media_type": {
-          "name": "Media type",
-          "description": "What kind of item this is."
+          "name": "媒体类型",
+          "description": "这是哪一类项目。"
         },
         "title": {
-          "name": "Title",
-          "description": "Title, used by Trakt when no identifier is given."
+          "name": "标题",
+          "description": "标题，未提供标识符时由 Trakt 使用。"
         },
         "year": {
-          "name": "Year",
-          "description": "Release year."
+          "name": "年份",
+          "description": "上映年份。"
         },
         "trakt": {
           "name": "Trakt ID",
-          "description": "Identifier on Trakt."
+          "description": "在 Trakt 上的标识符。"
         },
         "imdb": {
           "name": "IMDb ID",
-          "description": "Identifier on IMDb, such as tt0113277."
+          "description": "在 IMDb 上的标识符，例如 tt0113277。"
         },
         "tmdb": {
           "name": "TMDB ID",
-          "description": "Identifier on TMDB."
+          "description": "在 TMDB 上的标识符。"
         },
         "tvdb": {
           "name": "TVDB ID",
-          "description": "Identifier on TVDB."
+          "description": "在 TVDB 上的标识符。"
         }
       }
     },
     "mark_watched": {
-      "name": "Mark as watched",
-      "description": "Adds a movie or an episode to your Trakt history, watched now.",
+      "name": "标记为已看",
+      "description": "将一部电影或一集添加到你的 Trakt 历史记录，观看时间为现在。",
       "fields": {
         "season": {
-          "name": "Season",
-          "description": "Season number. With it, the identifiers are those of the show."
+          "name": "季",
+          "description": "季数。提供后，标识符即为该剧的标识符。"
         },
         "episode": {
-          "name": "Episode",
-          "description": "Episode number in the season."
+          "name": "集",
+          "description": "该季中的集数。"
         },
         "config_entry_id": {
           "name": "Scrobbler",
-          "description": "ID of the config entry to use. Only needed with several Trakt accounts."
+          "description": "要使用的配置条目 ID。仅在有多个 Trakt 账户时需要。"
         },
         "media_type": {
-          "name": "Media type",
-          "description": "What kind of item this is."
+          "name": "媒体类型",
+          "description": "这是哪一类项目。"
         },
         "title": {
-          "name": "Title",
-          "description": "Title, used by Trakt when no identifier is given."
+          "name": "标题",
+          "description": "标题，未提供标识符时由 Trakt 使用。"
         },
         "year": {
-          "name": "Year",
-          "description": "Release year."
+          "name": "年份",
+          "description": "上映年份。"
         },
         "trakt": {
           "name": "Trakt ID",
-          "description": "Identifier on Trakt."
+          "description": "在 Trakt 上的标识符。"
         },
         "imdb": {
           "name": "IMDb ID",
-          "description": "Identifier on IMDb, such as tt0113277."
+          "description": "在 IMDb 上的标识符，例如 tt0113277。"
         },
         "tmdb": {
           "name": "TMDB ID",
-          "description": "Identifier on TMDB."
+          "description": "在 TMDB 上的标识符。"
         },
         "tvdb": {
           "name": "TVDB ID",
-          "description": "Identifier on TVDB."
+          "description": "在 TVDB 上的标识符。"
         }
       }
     },
     "refresh_data": {
-      "name": "Refresh Trakt data",
-      "description": "Reads the data of the Trakt sensors again now.",
+      "name": "刷新 Trakt 数据",
+      "description": "立即重新读取 Trakt 传感器的数据。",
       "fields": {
         "config_entry_id": {
           "name": "Scrobbler",
-          "description": "ID of the config entry to use. Only needed with several Trakt accounts."
+          "description": "要使用的配置条目 ID。仅在有多个 Trakt 账户时需要。"
         }
       }
     },
     "report_playback": {
-      "name": "Report a playback",
-      "description": "Tells the scrobbler what a device is playing, for sources Home Assistant has no media player for. Call it when playback starts, pauses, resumes and stops, and from time to time with the position.",
+      "name": "报告播放",
+      "description": "告诉 scrobbler 某个设备正在播放什么，用于 Home Assistant 中没有媒体播放器的来源。在播放开始、暂停、继续和停止时调用，并不时附带位置调用。",
       "fields": {
         "player": {
-          "name": "Player",
-          "description": "Any name telling your sources apart."
+          "name": "播放器",
+          "description": "任意名称，用于区分你的来源。"
         },
         "state": {
-          "name": "State",
-          "description": "What the player is doing."
+          "name": "状态",
+          "description": "播放器正在做什么。"
         },
         "series_title": {
-          "name": "Show title",
-          "description": "Title of the show, for an episode."
+          "name": "剧名",
+          "description": "剧集所属剧的标题。"
         },
         "duration": {
-          "name": "Duration",
-          "description": "Length in seconds."
+          "name": "时长",
+          "description": "时长，单位为秒。"
         },
         "position": {
-          "name": "Position",
-          "description": "Position reached, in seconds."
+          "name": "位置",
+          "description": "已播放到的位置，单位为秒。"
         },
         "config_entry_id": {
           "name": "Scrobbler",
-          "description": "ID of the config entry to use. Only needed with several Trakt accounts."
+          "description": "要使用的配置条目 ID。仅在有多个 Trakt 账户时需要。"
         },
         "media_type": {
-          "name": "Media type",
-          "description": "What kind of item this is."
+          "name": "媒体类型",
+          "description": "这是哪一类项目。"
         },
         "title": {
-          "name": "Title",
-          "description": "Title, used by Trakt when no identifier is given."
+          "name": "标题",
+          "description": "标题，未提供标识符时由 Trakt 使用。"
         },
         "year": {
-          "name": "Year",
-          "description": "Release year."
+          "name": "年份",
+          "description": "上映年份。"
         },
         "trakt": {
           "name": "Trakt ID",
-          "description": "Identifier on Trakt."
+          "description": "在 Trakt 上的标识符。"
         },
         "imdb": {
           "name": "IMDb ID",
-          "description": "Identifier on IMDb, such as tt0113277."
+          "description": "在 IMDb 上的标识符，例如 tt0113277。"
         },
         "tmdb": {
           "name": "TMDB ID",
-          "description": "Identifier on TMDB."
+          "description": "在 TMDB 上的标识符。"
         },
         "tvdb": {
           "name": "TVDB ID",
-          "description": "Identifier on TVDB."
+          "description": "在 TVDB 上的标识符。"
         },
         "season": {
-          "name": "Season",
-          "description": "Season number. With it, the identifiers are those of the show."
+          "name": "季",
+          "description": "季数。提供后，标识符即为该剧的标识符。"
         },
         "episode": {
-          "name": "Episode",
-          "description": "Episode number in the season."
+          "name": "集",
+          "description": "该季中的集数。"
         }
       }
     }
