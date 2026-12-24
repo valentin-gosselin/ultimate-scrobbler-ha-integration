@@ -63,6 +63,7 @@ REPORT_SECONDS = 6 * 3600
 SILENT_SECONDS = 14 * 86400
 SILENT_DAYS = 3
 SILENCE_CHECK_SECONDS = 60
+SYNC_CHECK = timedelta(minutes=5)
 
 
 class VideoScrobbler:
@@ -113,6 +114,9 @@ class VideoScrobbler:
         # Button, timer, action and setup never import at the same time: each
         # one would send what the other is sending.
         self._importing = asyncio.Lock()
+        # Seconds between two automatic syncs, 0 when off, and the last run.
+        self._sync_every = 0
+        self._synced_at = 0.0
 
     async def async_start(self, last_sync: str | None = None) -> None:
         """Restore what was waiting, then start following.
@@ -133,6 +137,7 @@ class VideoScrobbler:
         if last_sync:
             self._async_changed()
         self._silence = saved.get("silence") or {}
+        self._synced_at = saved.get("synced_at") or 0.0
         self.entry.async_on_unload(async_at_started(self.hass, self._async_follow))
 
     async def async_stop(self) -> None:
@@ -194,11 +199,16 @@ class VideoScrobbler:
             except (TypeError, ValueError):
                 hours = DEFAULT_SYNC_HOURS
 
+            self._sync_every = hours * 3600
+
             @callback
             def sync(now: datetime) -> None:
-                self._run(self.async_sync_history())
+                if self._sync_due():
+                    self._run(self.async_sync_history())
 
-            unload(async_track_time_interval(hass, sync, timedelta(hours=hours)))
+            # Checked often rather than timed from the start: a restart every
+            # night must not push the next sync back for ever.
+            unload(async_track_time_interval(hass, sync, SYNC_CHECK))
         if self.plex:
             self._run(self._async_first_plex())
         self._async_observe()
@@ -209,13 +219,31 @@ class VideoScrobbler:
         if not self.plex or not await self.plex.async_connect():
             return
         self._async_notify(force=True)
-        data = dict(self.entry.data)
-        if not data.pop(CONF_IMPORT_ON_SETUP, False):
-            return
-        start = dt_util.parse_datetime(data.pop(CONF_IMPORT_START_DATE, None) or "")
-        self.hass.config_entries.async_update_entry(self.entry, data=data)
-        await self.async_import_history(
-            dt_util.as_utc(start) if start else datetime(1970, 1, 2, tzinfo=UTC), False
+        data = self.entry.data
+        if data.get(CONF_IMPORT_ON_SETUP):
+            start = dt_util.parse_datetime(data.get(CONF_IMPORT_START_DATE) or "")
+            summary = await self.async_import_history(
+                dt_util.as_utc(start) if start else datetime(1970, 1, 2, tzinfo=UTC),
+                False,
+            )
+            if summary.get("errors"):
+                # Asked again at the next start: what went through is skipped.
+                return
+            done = {
+                key: value
+                for key, value in self.entry.data.items()
+                if key not in (CONF_IMPORT_ON_SETUP, CONF_IMPORT_START_DATE)
+            }
+            self.hass.config_entries.async_update_entry(self.entry, data=done)
+        elif self._sync_due():
+            await self.async_sync_history()
+
+    def _sync_due(self) -> bool:
+        """Whether the automatic sync last ran longer ago than its interval."""
+        return bool(
+            self._sync_every
+            and not self._importing.locked()
+            and time.time() - self._synced_at >= self._sync_every
         )
 
     async def async_import_history(self, since: datetime, dry_run: bool) -> dict:
@@ -232,11 +260,14 @@ class VideoScrobbler:
                 [*self.tracker.history, *self.delivery.pending],
             )
         newest = summary.pop("newest")
+        if not dry_run:
+            self._synced_at = time.time()
         # Plex may have just been found again.
         self._async_notify(force=True)
         if newest and not dry_run and not summary["errors"]:
             if not self.last_sync or newest > self.last_sync:
                 self.last_sync = newest
+        if not dry_run:
             self._async_changed(force=True)
         return summary
 
@@ -438,4 +469,5 @@ class VideoScrobbler:
             "pending": {QUEUE: [save_watch(watch) for watch in self.delivery.pending]},
             "last_sync": self.last_sync.isoformat() if self.last_sync else None,
             "silence": self._silence,
+            "synced_at": self._synced_at,
         }

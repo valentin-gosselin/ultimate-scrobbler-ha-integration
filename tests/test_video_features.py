@@ -9,7 +9,11 @@ from homeassistant.config_entries import ConfigEntryState
 from homeassistant.exceptions import ServiceValidationError
 from homeassistant.helpers import entity_registry as er
 from homeassistant.setup import async_setup_component
-from pytest_homeassistant_custom_component.common import MockConfigEntry
+from homeassistant.util import dt as dt_util
+from pytest_homeassistant_custom_component.common import (
+    MockConfigEntry,
+    async_fire_time_changed,
+)
 
 from custom_components.lastfm_scrobbler.const import DOMAIN
 from custom_components.lastfm_scrobbler.video.plex import to_utc
@@ -397,11 +401,10 @@ async def test_automatic_sync_continues_where_it_stopped(hass, freezer, trakt, p
     entry = await setup_video(
         hass, auto_sync_history=True, auto_sync_interval_hours=2, **PLEX
     )
-    await wait(hass, freezer, 2 * 3600 + 10)
+    # It never ran: it runs at the start, for the last week.
     assert len(trakt.posted("/sync/history")) == 1
-    # First time: the last week.
     since = plex.history_calls[0][0]
-    assert abs(since - (seen + timedelta(days=-7, hours=3))) < timedelta(minutes=1)
+    assert abs(since - (seen + timedelta(days=-7, hours=1))) < timedelta(minutes=1)
     # Frozen time has no local zone: take the date as the code reads it.
     seen = to_utc(plex.rows[0].viewedAt)
     assert entry.runtime_data.last_sync == seen
@@ -417,11 +420,50 @@ async def test_automatic_sync_continues_where_it_stopped(hass, freezer, trakt, p
     )
     assert plex.history_calls[-1][0] == seen
     assert len(trakt.posted("/sync/history")) == 1
+    # Then every two hours.
+    assert len(plex.history_calls) == 2
+    await wait(hass, freezer, 3600)
+    assert len(plex.history_calls) == 2
+    await wait(hass, freezer, 3600 + 300)
+    assert len(plex.history_calls) == 3
 
-    # The date survives a restart.
+    # The date survives a restart, which does not sync again before its time.
     await hass.config_entries.async_reload(entry.entry_id)
     await hass.async_block_till_done(wait_background_tasks=True)
     assert entry.runtime_data.last_sync == seen
+    assert len(plex.history_calls) == 3
+
+
+async def test_automatic_sync_survives_a_restart_every_night(hass, freezer, trakt, plex):
+    entry = await setup_video(
+        hass, auto_sync_history=True, auto_sync_interval_hours=24, **PLEX
+    )
+    assert len(plex.history_calls) == 1
+    for _ in range(3):
+        for _ in range(23):
+            freezer.tick(timedelta(hours=1))
+            async_fire_time_changed(hass, dt_util.utcnow())
+            await hass.async_block_till_done(wait_background_tasks=True)
+        await hass.config_entries.async_reload(entry.entry_id)
+        await hass.async_block_till_done(wait_background_tasks=True)
+    assert len(plex.history_calls) == 3
+
+
+async def test_first_import_is_asked_again_until_it_went_through(hass, trakt, plex):
+    plex.rows = [viewed(plex_movie(), datetime(2026, 1, 1, tzinfo=UTC))]
+    trakt.status = 503
+    entry = await setup_video(hass, import_on_setup=True, **PLEX)
+    assert entry.data["import_on_setup"] is True
+    assert trakt.posted("/sync/history") == []
+
+    trakt.status = None
+    await hass.config_entries.async_reload(entry.entry_id)
+    await hass.async_block_till_done(wait_background_tasks=True)
+    assert "import_on_setup" not in entry.data
+    assert len(trakt.posted("/sync/history")) == 1
+    await hass.config_entries.async_reload(entry.entry_id)
+    await hass.async_block_till_done(wait_background_tasks=True)
+    assert len(trakt.posted("/sync/history")) == 1
 
 
 async def test_plex_down_does_not_block(hass, freezer, trakt, plex):
