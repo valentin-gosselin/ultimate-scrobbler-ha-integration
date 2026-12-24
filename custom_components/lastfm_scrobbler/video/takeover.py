@@ -118,12 +118,7 @@ def _move(
     new = target if to_new else source
     devices = dr.async_get(hass)
     entities = er.async_get(hass)
-    for device in dr.async_entries_for_config_entry(devices, source.entry_id):
-        devices.async_update_device(
-            device.id,
-            add_config_entry_id=target.entry_id,
-            new_identifiers={(target.domain, target.entry_id)},
-        )
+    # Entities first: those still linked to the entry a device leaves are deleted.
     for entity in er.async_entries_for_config_entry(entities, source.entry_id):
         if to_new:
             if entity.unique_id == _old_unique_id(old, PLAYER_KEY):
@@ -141,9 +136,24 @@ def _move(
             new_config_entry_id=target.entry_id,
             new_unique_id=unique_id,
         )
-    # Last: entities still linked to an entry leaving a device are deleted.
+    identifiers = {(target.domain, target.entry_id)}
     for device in dr.async_entries_for_config_entry(devices, source.entry_id):
-        devices.async_update_device(device.id, remove_config_entry_id=source.entry_id)
+        try:
+            devices.async_update_device(
+                device.id,
+                new_config_entry_id=target.entry_id,
+                new_identifiers=identifiers,
+            )
+        except TypeError:
+            # Home Assistant from before a device had a single config entry.
+            devices.async_update_device(
+                device.id,
+                add_config_entry_id=target.entry_id,
+                new_identifiers=identifiers,
+            )
+            devices.async_update_device(
+                device.id, remove_config_entry_id=source.entry_id
+            )
 
 
 def _copy_tokens(hass: HomeAssistant, source: ConfigEntry, target: ConfigEntry) -> None:

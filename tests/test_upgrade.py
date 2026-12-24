@@ -134,3 +134,43 @@ async def test_entry_of_2_0_0_with_its_queue(
     assert hass.states.get("media_player.living_room_scrobbles").attributes[
         "pending_scrobbles"
     ] == 0
+
+
+async def test_entry_of_1_6_0_then_movies_and_shows_are_added(
+    hass, hass_storage, freezer, lastfm, aioclient_mock  # noqa: F811
+):
+    from .test_video_flow import connect_trakt  # noqa: PLC0415
+    from .video_helpers import FakeTrakt, show  # noqa: PLC0415
+
+    trakt = FakeTrakt(aioclient_mock)
+    stored = stored_entry(V1_DATA | {"entity_id": ["media_player.hifi"]})
+    entry = await start(hass, hass_storage, stored)
+
+    result = await connect_trakt(hass, trakt)
+    result = await hass.config_entries.flow.async_configure(
+        result["flow_id"], {"next_step_id": "plex_skip"}
+    )
+    await hass.async_block_till_done(wait_background_tasks=True)
+    video = result["result"]
+    assert video.state is ConfigEntryState.LOADED
+    assert_untouched(hass, entry, stored)
+
+    # Both work at the same time, each with its own players.
+    play(hass)
+    show(
+        hass,
+        media_title="Heat",
+        imdb_id="tt0113277",
+        media_duration=6000,
+        position=5000,
+    )
+    await wait(hass, freezer, 120)
+    assert [item["title"] for item in lastfm.scrobbles] == ["Creep"]
+    assert len(trakt.posted("/sync/history")) == 1
+    assert hass.states.get("media_player.living_room_scrobbles").state == "playing"
+    assert hass.states.get("media_player.films").attributes["media_title"] == "Heat"
+
+    # Reloading or removing the new entry changes nothing for the old one.
+    await hass.config_entries.async_remove(video.entry_id)
+    await hass.async_block_till_done()
+    assert_untouched(hass, entry, stored)
