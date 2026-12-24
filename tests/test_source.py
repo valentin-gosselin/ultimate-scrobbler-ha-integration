@@ -107,3 +107,16 @@ def test_position_time_given_as_text():
     ):
         attributes = {"media_position": 10, "media_position_updated_at": text}
         assert read_position(attributes, NOW) == expected
+
+
+def test_jingle_verdict_is_a_guess_except_for_a_radio_of_music_assistant():
+    guess = read(media_artist="Metallica", media_album_name="Metallica", media_duration=None)
+    assert (guess.allowed, guess.guessed) == (False, True)
+    radio = read(
+        media_artist="FIP Info",
+        media_album_name="FIP",
+        media_duration=300,
+        mass_player_type="player",
+        media_content_id="library://radio/1",
+    )
+    assert (radio.allowed, radio.guessed) == (False, False)

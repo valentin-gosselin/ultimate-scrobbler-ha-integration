@@ -29,6 +29,10 @@ UNKNOWN_DURATION_THRESHOLD = 30
 MAX_STEP_SECONDS = 60
 # A paused or briefly replaced track can be resumed within this delay.
 RESUME_SECONDS = 30 * 60
+# A track that already counted and comes back where it stopped is the same
+# play for this long, so that a long pause does not count it twice.
+LONG_PAUSE_SECONDS = 24 * 3600
+POSITION_TOLERANCE_SECONDS = 60
 # Position under which a track that already counted is considered restarted.
 RESTART_POSITION_SECONDS = 15
 
@@ -79,6 +83,9 @@ class Observation:
     provider: str | None = None
     # True when the player looks stuck: any other player is preferred.
     stale: bool = False
+    # True when "not allowed" is only a guess made without a duration: a view
+    # of the same track that has one knows better.
+    guessed: bool = False
 
 
 @dataclass
@@ -181,9 +188,14 @@ class Tracker:
             key = self.current.key
             leader = next((item for item in seen if item.track.key == key), leader)
         # Another view of the same playback can reveal that it is excluded.
-        for item in seen:
-            if item.track.key == leader.track.key and not item.allowed:
+        same = [item for item in seen if item.track.key == leader.track.key]
+        sure = any(item.allowed and item.track.duration for item in same)
+        for item in same:
+            if not item.allowed and not (item.guessed and sure):
                 return item
+        if not leader.allowed:
+            # A guess that a fuller view of the same track contradicts.
+            return next(item for item in same if item.allowed and item.track.duration)
         return leader
 
     def _session_for(self, seen: Observation, now: float, startup: bool) -> _Session:
@@ -191,8 +203,11 @@ class Tracker:
             if (
                 session
                 and session.track.key == seen.track.key
-                and now - session.last_seen <= RESUME_SECONDS
                 and not _restarted(session, seen)
+                and (
+                    now - session.last_seen <= RESUME_SECONDS
+                    or _continued(session, seen, now)
+                )
             ):
                 return session
         # Home Assistant may start while a track is playing: trust its position
@@ -220,6 +235,18 @@ def _restarted(session: _Session, seen: Observation) -> bool:
         and session.position is not None
         and seen.position <= RESTART_POSITION_SECONDS
         and seen.position < session.position
+    )
+
+
+def _continued(session: _Session, seen: Observation, now: float) -> bool:
+    """Whether a counted track resumes where it was left, after a long pause."""
+    return bool(
+        session.counted
+        and now - session.last_seen <= LONG_PAUSE_SECONDS
+        and seen.position is not None
+        and session.position is not None
+        and seen.position > RESTART_POSITION_SECONDS
+        and abs(seen.position - session.position) <= POSITION_TOLERANCE_SECONDS
     )
 
 

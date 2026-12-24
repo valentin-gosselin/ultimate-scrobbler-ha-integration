@@ -232,3 +232,57 @@ def test_mirror_without_album_does_not_erase_it():
     assert [(item.track.album, item.track.duration) for item in sim.listens] == [
         ("Pablo Honey", 240)
     ]
+
+
+def test_long_pause_does_not_count_twice():
+    sim = Sim()
+    mix = track("Mix", 3600)
+    sim.play(mix, 300)
+    sim.step(seconds=2 * 3600)
+    sim.play(mix, 300, start=310)
+    assert len(sim.listens) == 1
+
+
+def test_played_again_from_the_start_after_a_long_pause_counts_again():
+    sim = Sim()
+    mix = track("Mix", 3600)
+    sim.play(mix, 300)
+    sim.step(seconds=2 * 3600)
+    sim.play(mix, 300)
+    assert len(sim.listens) == 2
+
+
+def test_same_position_days_later_is_another_play():
+    sim = Sim()
+    mix = track("Mix", 3600)
+    sim.play(mix, 300)
+    sim.step(seconds=3 * 86400)
+    sim.play(mix, 300, start=310)
+    assert len(sim.listens) == 2
+
+
+def test_guess_of_a_mirror_without_duration_does_not_block_the_real_player():
+    """A self-titled album looks like a station jingle on such a mirror."""
+    sim = Sim()
+    song = track("Sad But True", 324, "Metallica", "Metallica")
+    mirror = track("Sad But True", None, "Metallica", "Metallica")
+    for order in (0, 1):
+        for elapsed in range(0, 200, 10):
+            seen = [
+                Observation("hifi", song, elapsed),
+                Observation("mirror", mirror, None, allowed=False, guessed=True),
+            ]
+            sim.step(*seen[:: 1 - 2 * order])
+        sim.step(seconds=3600)
+    assert [item.track.duration for item in sim.listens] == [324, 324]
+
+
+def test_guess_stands_when_no_view_has_a_duration():
+    sim = Sim()
+    jingle = track("News", None, "FIP", "FIP Info")
+    for elapsed in range(0, 100, 10):
+        sim.step(
+            Observation("mirror", jingle, elapsed),
+            Observation("mass", jingle, elapsed, allowed=False, guessed=True),
+        )
+    assert sim.listens == []

@@ -86,8 +86,9 @@ def read_player(
     album_artist = clean_text(attributes.get("media_album_artist"))
     duration = to_seconds(attributes.get("media_duration"))
     allowed = True
+    radio = from_mass and isinstance(content_id, str) and "radio" in content_id
 
-    if from_mass and isinstance(content_id, str) and "radio" in content_id:
+    if radio:
         # The album is the station name and the duration is meaningless.
         station, album, album_artist, duration = album, None, None, None
     else:
@@ -102,6 +103,8 @@ def read_player(
         track=Track(artist, title, album, album_artist, duration),
         position=position,
         allowed=allowed,
+        # A self-titled album looks the same on a player giving no duration.
+        guessed=not allowed and not radio,
         provider=_provider(content_id),
         stale=bool(
             duration
