@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import asyncio
 import logging
 import time
 from collections.abc import Callable, Coroutine
@@ -50,6 +51,8 @@ _LOGGER = logging.getLogger(__name__)
 
 TICK = timedelta(seconds=10)
 SAVE_DELAY_SECONDS = 1
+# How long a viewing that goes on is noted since, at the latest when it stops.
+EXTENDED_SAVE_DELAY_SECONDS = 60
 QUEUE = "trakt"
 # An identification that failed is tried again after this long.
 RETRY_IDENTIFY_SECONDS = 300
@@ -107,6 +110,9 @@ class VideoScrobbler:
         self._silence_checked = 0.0
         self._reading = False
         self._shown: tuple = ()
+        # Button, timer, action and setup never import at the same time: each
+        # one would send what the other is sending.
+        self._importing = asyncio.Lock()
 
     async def async_start(self, last_sync: str | None = None) -> None:
         """Restore what was waiting, then start following.
@@ -216,9 +222,15 @@ class VideoScrobbler:
         """Send the Plex history since a date to Trakt."""
         if not self.plex:
             return {"errors": 1, "dry_run": dry_run, "reason": "Plex is not connected"}
-        summary = await history.async_import(
-            self.client, self.plex, self.identifier, since, dry_run
-        )
+        async with self._importing:
+            summary = await history.async_import(
+                self.client,
+                self.plex,
+                self.identifier,
+                since,
+                dry_run,
+                [*self.tracker.history, *self.delivery.pending],
+            )
         newest = summary.pop("newest")
         # Plex may have just been found again.
         self._async_notify(force=True)
@@ -248,6 +260,8 @@ class VideoScrobbler:
         if update.watched:
             self._async_changed()
             self._async_deliver()
+        elif update.extended:
+            self._store.async_delay_save(self._dump, EXTENDED_SAVE_DELAY_SECONDS)
         self._async_notify()
 
     def _read_players(self, now: float) -> list[Playback]:

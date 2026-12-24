@@ -15,7 +15,7 @@ This module has no Home Assistant import on purpose.
 from __future__ import annotations
 
 from collections.abc import Iterable
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 
 from .media import EPISODE, Media, Watch
 
@@ -75,6 +75,8 @@ class Update:
     # The item shown as being watched was paused or stopped.
     pause: tuple[Media, float] | None = None
     watched: list[Watch] = field(default_factory=list)
+    # A viewing that already counted is still going on: the history changed.
+    extended: bool = False
 
 
 @dataclass
@@ -131,6 +133,8 @@ class Tracker:
             session.playing = item.playing
             session.last_seen = now
             self._count(session, now, update)
+            if session.counted and moved:
+                update.extended = self._extend(key, now) or update.extended
 
         for key, session in list(self._sessions.items()):
             if key in seen:
@@ -169,6 +173,16 @@ class Tracker:
             return session
         session = self._sessions[key] = Session(item.media, now)
         return session
+
+    def _extend(self, key: tuple, now: float) -> bool:
+        """Note that the viewing of the last watch of an item still goes on."""
+        for index in range(len(self.history) - 1, -1, -1):
+            if self.history[index].media.key == key:
+                history = list(self.history)
+                history[index] = replace(history[index], seen_until=int(now))
+                self.history = history
+                return True
+        return False
 
     def _count(self, session: Session, now: float, update: Update) -> None:
         needed = self.threshold(session.media, session.duration)

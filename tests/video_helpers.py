@@ -50,6 +50,7 @@ class FakeTrakt:
         self.status = None
         self.statuses = {}
         self.item_count = 0
+        self.page_size = 1000
         self.tokens = 1
         self.refresh_status = 200
         self.refreshes = []
@@ -122,9 +123,20 @@ class FakeTrakt:
         answers = self.answers if method.upper() == "GET" else self.post_answers
         if path in answers:
             answer = answers[path]
-            return self._answer(
-                method, url, 200, answer(url) if callable(answer) else answer
-            )
+            if callable(answer):
+                return self._answer(method, url, 200, answer(url))
+            if isinstance(answer, list) and "page" in url.query:
+                # Trakt never gives more than this many lines a page.
+                size = min(int(url.query.get("limit", 10)), self.page_size)
+                page = int(url.query["page"])
+                return self._answer(
+                    method,
+                    url,
+                    200,
+                    answer[(page - 1) * size : page * size],
+                    {"X-Pagination-Page-Count": str(-(-len(answer) // size))},
+                )
+            return self._answer(method, url, 200, answer)
         if method.upper() == "POST":
             body = data or {}
             added = {
@@ -139,13 +151,13 @@ class FakeTrakt:
             return self._answer(method, url, 201, {"added": added, "not_found": {}})
         return self._answer(method, url, 200, {} if "stats" in path else [])
 
-    def _answer(self, method, url, status, json):
+    def _answer(self, method, url, status, json, headers=None):
         return AiohttpClientMockResponse(
             method,
             url,
             status=status,
             json=json,
-            headers={"X-Pagination-Item-Count": str(self.item_count)},
+            headers={"X-Pagination-Item-Count": str(self.item_count)} | (headers or {}),
         )
 
 

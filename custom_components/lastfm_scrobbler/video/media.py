@@ -114,6 +114,8 @@ class Watch:
 
     media: Media
     watched_at: int
+    # Last time the same viewing was still seen playing, after it counted.
+    seen_until: int | None = None
 
     @property
     def label(self) -> str:
@@ -142,13 +144,17 @@ def merge_history(bodies: Iterable[dict[str, Any]]) -> dict[str, Any]:
 
 def save_watch(watch: Watch) -> dict[str, Any]:
     """Turn a watch into what the storage file holds."""
-    return {"watched_at": watch.watched_at, **asdict(watch.media)}
+    saved = {"watched_at": watch.watched_at, **asdict(watch.media)}
+    if watch.seen_until:
+        saved["seen_until"] = watch.seen_until
+    return saved
 
 
 def load_watch(item: Mapping[str, Any]) -> Watch:
     """Read a watch back from the storage file."""
     fields = dict(item)
     watched_at = fields.pop("watched_at")
+    seen_until = fields.pop("seen_until", None)
     for key in ("ids", "episode_ids"):
         fields[key] = tuple((kind, value) for kind, value in fields.get(key) or ())
-    return Watch(Media(**fields), watched_at)
+    return Watch(Media(**fields), watched_at, seen_until)

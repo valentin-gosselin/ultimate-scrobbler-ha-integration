@@ -4,28 +4,34 @@ Trakt does not refuse an item it already has: every line sent is a new play.
 So what Trakt holds is read first, and a Plex line is skipped when Trakt has
 the same item at about the same time.
 
-"About" covers two things. A watch scrobbled live is dated when the threshold
-was passed, some minutes before Plex marks the item watched. And versions of
-Trakt Scrobbler up to 1.3.5 read the local time of Plex as UTC, so what they
-imported is off by exactly the UTC offset of that day.
+"About" covers three things. A watch scrobbled live is dated when the
+threshold was passed, and Plex marks the item watched later: up to the length
+of the item later, more after a pause. What this scrobbler counted itself is
+known with the time the viewing went on until, even the next day, and whether
+or not Trakt has received it yet. And versions of Trakt Scrobbler up to 1.3.5
+read the local time of Plex as UTC, so what they imported is off by exactly
+the UTC offset of that day.
 """
 
 from __future__ import annotations
 
 import logging
 from collections import defaultdict
+from collections.abc import Iterable
 from dataclasses import replace
-from datetime import datetime, timedelta
+from datetime import UTC, datetime, timedelta
 from typing import Any
 
 from .identify import Identifier
-from .media import EPISODE, MOVIE, Media, iso, make_ids, merge_history, normalize
+from .media import EPISODE, MOVIE, Media, Watch, iso, make_ids, merge_history, normalize
 from .plex import Plex, PlexUnavailable, Viewed
 from .trakt import TraktClient, TraktError, TraktNotFound
 
 _LOGGER = logging.getLogger(__name__)
 
 SAME_VIEWING = timedelta(minutes=30)
+# Length assumed for an item Plex gives no duration for.
+DEFAULT_RUNTIME = {MOVIE: timedelta(hours=3), EPISODE: timedelta(hours=1)}
 SHIFT_TOLERANCE = timedelta(minutes=5)
 # How far before the start date Trakt is read, to see the lines around it.
 MARGIN = timedelta(days=1)
@@ -52,22 +58,36 @@ class Known:
 
     def __init__(self) -> None:
         """Start empty."""
-        self._times: dict[tuple, list[datetime]] = defaultdict(list)
+        self._spans: dict[tuple, list[tuple[datetime, datetime]]] = defaultdict(list)
 
-    def add(self, media: Media, at: datetime) -> None:
-        """Remember one line."""
+    def add(self, media: Media, at: datetime, until: datetime | None = None) -> None:
+        """Remember one line, or a viewing that went on until a later time."""
         for key in _keys(media):
-            self._times[key].append(at)
+            self._spans[key].append((at, until or at))
+
+    def add_watches(self, watches: Iterable[Watch]) -> None:
+        """Remember what this scrobbler counted itself."""
+        for watch in watches:
+            start = datetime.fromtimestamp(watch.watched_at, UTC)
+            until = datetime.fromtimestamp(watch.seen_until or watch.watched_at, UTC)
+            self.add(watch.media, start, until)
 
     def has(self, media: Media, at: datetime) -> bool:
         """Tell whether this viewing is already there."""
         # What plexapi read as local time, older versions sent as UTC.
         shift = at.astimezone().utcoffset() or timedelta()
+        # Plex dates a viewing when it marks it watched, near the end.
+        runtime = (
+            timedelta(seconds=media.runtime)
+            if media.runtime
+            else DEFAULT_RUNTIME.get(media.kind, SAME_VIEWING)
+        )
+        later = max(runtime, SAME_VIEWING)
         for key in _keys(media):
-            for known in self._times.get(key, ()):
-                if abs(known - at) <= SAME_VIEWING:
+            for start, until in self._spans.get(key, ()):
+                if start - SAME_VIEWING <= at <= until + later:
                     return True
-                if shift and abs(known - at - shift) <= SHIFT_TOLERANCE:
+                if shift and abs(start - at - shift) <= SHIFT_TOLERANCE:
                     return True
         return False
 
@@ -95,8 +115,12 @@ async def async_import(
     identifier: Identifier,
     since: datetime,
     dry_run: bool,
+    counted: Iterable[Watch] = (),
 ) -> dict[str, Any]:
-    """Import what was watched on Plex since a date. Returns the figures."""
+    """Import what was watched on Plex since a date. Returns the figures.
+
+    `counted` is what the scrobbler counted itself, sent to Trakt or waiting.
+    """
     summary: dict[str, Any] = {
         "found": 0,
         "already_present": 0,
@@ -110,6 +134,7 @@ async def async_import(
     try:
         viewed = await plex.async_history(since)
         known = await _async_known(client, since - MARGIN)
+        known.add_watches(counted)
     except (PlexUnavailable, TraktError, TraktNotFound) as err:
         _LOGGER.error("History import stopped: %s", err)
         summary["errors"] += 1
@@ -153,19 +178,27 @@ async def async_import(
 
 async def _async_known(client: TraktClient, since: datetime) -> Known:
     known = Known()
-    page = 1
+    page, previous = 1, None
     while True:
-        rows = await client.get(
-            f"/sync/history?start_at={iso(since)}&limit={PAGE_SIZE}&page={page}"
+        rows, headers = await client.request(
+            "GET", f"/sync/history?start_at={iso(since)}&limit={PAGE_SIZE}&page={page}"
         )
-        for row in rows or []:
+        # Trakt may give fewer lines a page than asked: only an empty page, or
+        # the number of pages it announces, tells the end. A page that repeats
+        # the one before comes from a server that does not page at all.
+        if not rows or rows == previous:
+            return known
+        for row in rows:
             media = _from_trakt(row)
             at = _parse(row.get("watched_at"))
             if media and at:
                 known.add(media, at)
-        if len(rows or []) < PAGE_SIZE:
-            return known
-        page += 1
+        try:
+            if page >= int(headers["X-Pagination-Page-Count"]):
+                return known
+        except (KeyError, ValueError):
+            pass
+        page, previous = page + 1, rows
 
 
 def _parse(value: Any) -> datetime | None:
