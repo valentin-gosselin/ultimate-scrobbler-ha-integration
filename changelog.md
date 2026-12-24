@@ -4,7 +4,7 @@ All notable changes to this project will be documented in this file.
 
 ## [2.0.0] - 2026-12-24
 
-LastFM Scrobbler becomes **Ultimate Scrobbler**: the same integration, rewritten from the ground up, which now also scrobbles movies and shows to Trakt. Existing scrobblers keep their Last.fm account, their options and their entity, with nothing to do. The domain, the folder and the entity ids do not change.
+LastFM Scrobbler becomes **Ultimate Scrobbler**: the same integration, rewritten from the ground up, which now also scrobbles movies and shows to Trakt. Existing scrobblers keep their Last.fm account, their options and their entity, with nothing to do. The domain, the folder and the entity ids do not change. The repository is renamed, and GitHub redirects the old address.
 
 ### Added
 - **Movies and shows**: a second kind of scrobbler sends what you watch to **Trakt**, with the "watching" status, from Plex, Jellyfin, Emby and Kodi players, and from any other player that exposes enough to identify what plays. It is added from the first setup step and is separate from music: nothing new is installed or shown for people who only scrobble music.

@@ -12,8 +12,9 @@
   ],
   "config_flow": true,
   "dependencies": [],
-  "documentation": "https://github.com/valentin-gosselin/lastfm-scrobbler-ha-integration/blob/main/README.md",
+  "documentation": "https://github.com/valentin-gosselin/ultimate-scrobbler-ha-integration",
   "iot_class": "cloud_polling",
+  "issue_tracker": "https://github.com/valentin-gosselin/ultimate-scrobbler-ha-integration/issues",
   "requirements": [
     "pylast"
   ],

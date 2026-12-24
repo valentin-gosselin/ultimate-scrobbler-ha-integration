@@ -17,7 +17,7 @@ Requires Home Assistant 2025.6 or later.
 ### With HACS (recommended)
 
 1. In [HACS](https://hacs.xyz/), open the menu in the top right corner, then **Custom repositories**.
-2. Add `https://github.com/valentin-gosselin/lastfm-scrobbler-ha-integration` with the type **Integration**.
+2. Add `https://github.com/valentin-gosselin/ultimate-scrobbler-ha-integration` with the type **Integration**.
 3. Install **Ultimate Scrobbler**, then restart Home Assistant.
 
 ### Manually
@@ -90,6 +90,7 @@ Trakt needs to know exactly which movie or episode is playing. How well that wor
 | Plex players without a server connected, Jellyfin, Emby, Kodi without identifiers | Works when Trakt has exactly one match for the title: a show with its season and episode numbers, or a movie with its year or its length. |
 | Any other player, a Chromecast or an Apple TV for example | Only if the player exposes the title with enough to be sure: the show, the season and the episode number, or a movie title with its year or its length. This is the option **Find by title what players do not identify**. Many apps do not expose that much. |
 | A player that shows only an app name, or an episode title without season and episode numbers | Does not work. Nothing is sent rather than a guess. |
+| Netflix, Prime Video | Does not work. On a Google TV box, these apps do not give their titles to the system (measured in December 2026), so Home Assistant cannot know what plays. |
 | YouTube, music, live TV | Ignored on purpose. |
 
 When something is not recognised, the reason is written in the debug logs and in the diagnostics of the scrobbler (**Download diagnostics** on its page), for example "exists on Trakt, but not with this year, length or episode".

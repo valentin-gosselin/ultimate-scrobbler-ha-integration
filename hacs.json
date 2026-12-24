@@ -5,15 +5,11 @@
     "sensor",
     "button"
   ],
-  "documentation": "https://github.com/valentin-gosselin/lastfm-scrobbler-ha-integration",
-  "issue_tracker": "https://github.com/valentin-gosselin/lastfm-scrobbler-ha-integration/issues",
+  "documentation": "https://github.com/valentin-gosselin/ultimate-scrobbler-ha-integration",
+  "issue_tracker": "https://github.com/valentin-gosselin/ultimate-scrobbler-ha-integration/issues",
   "dependencies": [],
   "homeassistant": "2025.6.0",
   "render_readme": true,
   "zip_release": true,
-  "filename": "lastfm_scrobbler.zip",
-  "images": {
-    "small": "https://github.com/valentin-gosselin/lastfm-scrobbler-ha-integration/blob/main/images/icon.png",
-    "large": "https://github.com/valentin-gosselin/lastfm-scrobbler-ha-integration/blob/main/images/logo.png"
-  }
+  "filename": "lastfm_scrobbler.zip"
 }
