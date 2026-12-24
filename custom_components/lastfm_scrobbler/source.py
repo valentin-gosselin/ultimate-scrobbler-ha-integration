@@ -138,6 +138,14 @@ def to_seconds(value: Any) -> int | None:
 def read_position(attributes: Mapping[str, Any], now: float) -> float | None:
     """Return the current position: the reported one plus the time since then."""
     updated_at = attributes.get("media_position_updated_at")
+    if isinstance(updated_at, str):
+        # Players mirrored from elsewhere give text, with a time zone or nothing.
+        try:
+            updated_at = datetime.fromisoformat(updated_at)
+        except ValueError:
+            return None
+        if updated_at.tzinfo is None:
+            return None
     if isinstance(updated_at, datetime):
         updated_at = updated_at.timestamp()
     if isinstance(updated_at, bool) or not isinstance(updated_at, (int, float)):

@@ -4,7 +4,7 @@ from datetime import UTC, datetime
 
 import pytest
 
-from custom_components.lastfm_scrobbler.source import ProviderFilter, read_player
+from custom_components.lastfm_scrobbler.source import ProviderFilter, read_player, read_position
 
 NOW = 1_800_000_000
 
@@ -95,3 +95,15 @@ def test_provider_filter(mode, providers, content, allowed):
     chosen = ProviderFilter.create(mode, providers)
     provider = read(media_content_id=content).provider
     assert chosen.allows({provider} if provider else ()) is allowed
+
+
+def test_position_time_given_as_text():
+    then = datetime.fromtimestamp(NOW - 5, UTC)
+    for text, expected in (
+        (then.isoformat(), 15),
+        (then.isoformat().replace("+00:00", "Z"), 15),
+        (then.replace(tzinfo=None).isoformat(), None),
+        ("yesterday", None),
+    ):
+        attributes = {"media_position": 10, "media_position_updated_at": text}
+        assert read_position(attributes, NOW) == expected
