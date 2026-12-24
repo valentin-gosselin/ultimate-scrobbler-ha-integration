@@ -1,6 +1,6 @@
 {
   "config": {
-    "title": "LastFM Scrobbler",
+    "title": "Ultimate Scrobbler",
     "error": {
       "auth_failed": "授权失败。请确认你已在 Last.fm 页面点击「是，允许访问」，然后再次提交。",
       "cannot_connect": "无法连接到该服务。请检查地址后重试。",
@@ -9,7 +9,14 @@
     },
     "step": {
       "user": {
-        "title": "设置 LastFM Scrobbler",
+        "title": "设置 Ultimate Scrobbler",
+        "description": "您想记录什么？",
+        "menu_options": {
+          "music": "音乐"
+        }
+      },
+      "music": {
+        "title": "音乐发送到哪里",
         "menu_options": {
           "connect": "使用 Last.fm 连接（推荐）",
           "listenbrainz": "ListenBrainz、Koito、Maloja 或兼容服务器",

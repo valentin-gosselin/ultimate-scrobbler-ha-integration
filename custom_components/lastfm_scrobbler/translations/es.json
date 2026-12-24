@@ -1,6 +1,6 @@
 {
   "config": {
-    "title": "LastFM Scrobbler",
+    "title": "Ultimate Scrobbler",
     "error": {
       "auth_failed": "Autorización fallida. Asegúrese de haber hecho clic en «Sí, permitir acceso» en la página de Last.fm y vuelva a enviar.",
       "cannot_connect": "No se pudo contactar con el servicio. Compruebe la dirección e inténtelo de nuevo.",
@@ -9,7 +9,14 @@
     },
     "step": {
       "user": {
-        "title": "Configurar LastFM Scrobbler",
+        "title": "Configurar Ultimate Scrobbler",
+        "description": "¿Qué quiere registrar?",
+        "menu_options": {
+          "music": "Música"
+        }
+      },
+      "music": {
+        "title": "Adónde enviar su música",
         "menu_options": {
           "connect": "Conectar con Last.fm (recomendado)",
           "listenbrainz": "ListenBrainz, Koito, Maloja o un servidor compatible",

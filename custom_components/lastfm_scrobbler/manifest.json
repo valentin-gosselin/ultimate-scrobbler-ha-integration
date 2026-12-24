@@ -1,6 +1,6 @@
 {
   "domain": "lastfm_scrobbler",
-  "name": "LastFM Scrobbler",
+  "name": "Ultimate Scrobbler",
   "documentation": "https://github.com/valentin-gosselin/lastfm-scrobbler-ha-integration/blob/main/README.md",
   "dependencies": [],
   "version": "2.0.0",

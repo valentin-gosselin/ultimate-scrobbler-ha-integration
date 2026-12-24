@@ -1,6 +1,6 @@
 {
   "config": {
-    "title": "LastFM Scrobbler",
+    "title": "Ultimate Scrobbler",
     "error": {
       "auth_failed": "Ошибка авторизации. Убедитесь, что вы нажали «Да, разрешить доступ» на странице Last.fm, затем отправьте снова.",
       "cannot_connect": "Сервис недоступен. Проверьте адрес и попробуйте снова.",
@@ -9,7 +9,14 @@
     },
     "step": {
       "user": {
-        "title": "Настройка LastFM Scrobbler",
+        "title": "Настройка Ultimate Scrobbler",
+        "description": "Что вы хотите скробблить?",
+        "menu_options": {
+          "music": "Музыку"
+        }
+      },
+      "music": {
+        "title": "Куда отправлять музыку",
         "menu_options": {
           "connect": "Подключиться к Last.fm (рекомендуется)",
           "listenbrainz": "ListenBrainz, Koito, Maloja или совместимый сервер",

@@ -1,6 +1,11 @@
 """Constants for the lastfm_scrobbler integration."""
 
 DOMAIN = "lastfm_scrobbler"
+
+# What an entry scrobbles. Music entries have no kind: they are stored exactly
+# as versions 1.x created them.
+CONF_KIND = "kind"
+KIND_VIDEO = "video"
 CONF_SCROBBLE_PERCENTAGE = "scrobble_percentage"
 CONF_UPDATE_NOW_PLAYING = "update_now_playing"
 CONF_CHECK_ENTITY = "check_entity"

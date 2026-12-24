@@ -1,6 +1,6 @@
 {
   "config": {
-    "title": "LastFM Scrobbler",
+    "title": "Ultimate Scrobbler",
     "error": {
       "auth_failed": "Authorization failed. Make sure you clicked \"Yes, allow access\" on the Last.fm page, then submit again.",
       "cannot_connect": "The service could not be reached. Check the address and try again.",
@@ -9,7 +9,14 @@
     },
     "step": {
       "user": {
-        "title": "Set up LastFM Scrobbler",
+        "title": "Set up Ultimate Scrobbler",
+        "description": "What do you want to scrobble?",
+        "menu_options": {
+          "music": "Music"
+        }
+      },
+      "music": {
+        "title": "Where to send your music",
         "menu_options": {
           "connect": "Connect with Last.fm (recommended)",
           "listenbrainz": "ListenBrainz, Koito, Maloja or a compatible server",

@@ -46,9 +46,12 @@ def lastfm_auth():
 async def start(hass, choice):
     flow = await hass.config_entries.flow.async_init(DOMAIN, context={"source": "user"})
     assert flow["type"] is FlowResultType.MENU
-    return await hass.config_entries.flow.async_configure(
-        flow["flow_id"], {"next_step_id": choice}
-    )
+    # Version 2.0.0 first asks what to scrobble.
+    for step in ("music", choice):
+        flow = await hass.config_entries.flow.async_configure(
+            flow["flow_id"], {"next_step_id": step}
+        )
+    return flow
 
 
 async def submit(hass, flow, data):

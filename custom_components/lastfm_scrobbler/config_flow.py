@@ -385,9 +385,15 @@ class ScrobblerConfigFlow(_AccountSteps, ConfigFlow, domain=DOMAIN):
     async def async_step_user(
         self, user_input: dict[str, Any] | None = None
     ) -> ConfigFlowResult:
+        """Choose what to scrobble."""
+        return self.async_show_menu(step_id="user", menu_options=["music"])
+
+    async def async_step_music(
+        self, user_input: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
         """Choose the first destination."""
         return self.async_show_menu(
-            step_id="user",
+            step_id="music",
             menu_options=["connect", "listenbrainz", "librefm", "advanced"],
         )
 
