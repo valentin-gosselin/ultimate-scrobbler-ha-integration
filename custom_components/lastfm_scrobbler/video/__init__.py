@@ -13,6 +13,7 @@ from .const import CONF_TAKEOVER, PLATFORMS, TAKEOVER_PENDING, VOLATILE_KEYS
 from .coordinator import TraktCoordinator
 from .scrobbler import VideoScrobbler
 from .services import DATA_VIDEO, async_update_services
+from .trakt import async_refresh_done
 
 
 def _settings(entry: ConfigEntry) -> dict:
@@ -67,6 +68,8 @@ async def _async_updated(hass: HomeAssistant, entry: ConfigEntry) -> None:
 
 async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     """Unload a video scrobbler."""
+    # Whoever takes the tokens next must find the renewed ones.
+    await async_refresh_done(hass, entry.entry_id)
     unloaded = await hass.config_entries.async_unload_platforms(entry, PLATFORMS)
     if unloaded:
         await entry.runtime_data.async_stop()
@@ -80,6 +83,7 @@ async def async_remove_entry(hass: HomeAssistant, entry: ConfigEntry) -> None:
     if entry.data.get(CONF_TAKEOVER):
         from .takeover import async_release  # noqa: PLC0415
 
+        await async_refresh_done(hass, entry.entry_id)
         async_release(hass, entry)
     ir.async_delete_issue(hass, DOMAIN, f"takeover_failed_{entry.entry_id}")
     ir.async_delete_issue(hass, DOMAIN, f"followed_players_silent_{entry.entry_id}")

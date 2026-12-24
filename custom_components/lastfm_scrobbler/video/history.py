@@ -40,7 +40,7 @@ BATCH_SIZE = 100
 FIRST_SYNC = timedelta(days=7)
 
 
-def _keys(media: Media) -> set[tuple]:
+def keys(media: Media) -> set[tuple]:
     """Every way two lines can be recognised as the same item."""
     if media.kind == MOVIE:
         keys = {(MOVIE, *pair) for pair in media.ids}
@@ -62,7 +62,7 @@ class Known:
 
     def add(self, media: Media, at: datetime, until: datetime | None = None) -> None:
         """Remember one line, or a viewing that went on until a later time."""
-        for key in _keys(media):
+        for key in keys(media):
             self._spans[key].append((at, until or at))
 
     def add_watches(self, watches: Iterable[Watch]) -> None:
@@ -83,7 +83,7 @@ class Known:
             else DEFAULT_RUNTIME.get(media.kind, SAME_VIEWING)
         )
         later = max(runtime, SAME_VIEWING)
-        for key in _keys(media):
+        for key in keys(media):
             for start, until in self._spans.get(key, ()):
                 if start - SAME_VIEWING <= at <= until + later:
                     return True
@@ -92,7 +92,7 @@ class Known:
         return False
 
 
-def _from_trakt(row: dict[str, Any]) -> Media | None:
+def from_trakt(row: dict[str, Any]) -> Media | None:
     """Read a line of the Trakt history."""
     if row.get("type") == MOVIE and (movie := row.get(MOVIE)):
         return Media(MOVIE, movie.get("title") or "", movie.get("year"), make_ids(movie.get("ids")))
@@ -189,7 +189,7 @@ async def _async_known(client: TraktClient, since: datetime) -> Known:
         if not rows or rows == previous:
             return known
         for row in rows:
-            media = _from_trakt(row)
+            media = from_trakt(row)
             at = _parse(row.get("watched_at"))
             if media and at:
                 known.add(media, at)

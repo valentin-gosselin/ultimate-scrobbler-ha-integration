@@ -33,7 +33,7 @@ from .const import (
     TAKEOVER_PENDING,
     TOKEN_KEYS,
 )
-from .trakt import TraktClient
+from .trakt import TraktClient, async_refresh_done
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -67,6 +67,7 @@ def candidates(hass: HomeAssistant) -> list[ConfigEntry]:
 async def _async_stop(hass: HomeAssistant, entry: ConfigEntry) -> None:
     """Unload an entry so that it no longer uses its tokens."""
     if entry.state is ConfigEntryState.NOT_LOADED:
+        await async_refresh_done(hass, entry.entry_id)
         return
     try:
         unloaded = await hass.config_entries.async_unload(entry.entry_id)
@@ -74,6 +75,8 @@ async def _async_stop(hass: HomeAssistant, entry: ConfigEntry) -> None:
         raise TakeoverError(str(err)) from err
     if not unloaded:
         raise TakeoverError(f"{entry.title} could not be stopped")
+    # Its tokens are about to be copied: not while they are being renewed.
+    await async_refresh_done(hass, entry.entry_id)
 
 
 async def async_prepare(hass: HomeAssistant, old: ConfigEntry) -> dict[str, Any]:
