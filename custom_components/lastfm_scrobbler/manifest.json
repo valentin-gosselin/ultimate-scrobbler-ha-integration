@@ -1,6 +1,10 @@
 {
   "domain": "lastfm_scrobbler",
   "name": "Ultimate Scrobbler",
+  "after_dependencies": [
+    "http",
+    "lovelace"
+  ],
   "documentation": "https://github.com/valentin-gosselin/lastfm-scrobbler-ha-integration/blob/main/README.md",
   "dependencies": [],
   "version": "2.0.0",

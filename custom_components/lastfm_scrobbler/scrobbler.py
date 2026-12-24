@@ -207,7 +207,7 @@ class Scrobbler:
 
     def _read_players(self) -> list[Observation]:
         """Return what is playing, highest priority first."""
-        if not self._conditions_met():
+        if not conditions_met(self.hass, self._conditions):
             # Somebody else may be using the other players.
             players = self._personal
         elif self._all_players:
@@ -234,15 +234,6 @@ class Scrobbler:
             if observation:
                 seen.append(observation)
         return seen
-
-    def _conditions_met(self) -> bool:
-        """Tell whether all the condition entities agree."""
-        for entity_id in self._conditions:
-            state = self.hass.states.get(entity_id)
-            expected = STATE_HOME if entity_id.startswith("person.") else STATE_ON
-            if state is None or state.state != expected:
-                return False
-        return True
 
     @callback
     def _async_deliver(self) -> None:
@@ -320,6 +311,16 @@ class Scrobbler:
             translation_key="mass_duplicates",
             translation_placeholders={"plugins": ", ".join(names)},
         )
+
+
+def conditions_met(hass: HomeAssistant, entities: list[str]) -> bool:
+    """Tell whether all the condition entities agree."""
+    for entity_id in entities:
+        state = hass.states.get(entity_id)
+        expected = STATE_HOME if entity_id.startswith("person.") else STATE_ON
+        if state is None or state.state != expected:
+            return False
+    return True
 
 
 def storage(hass: HomeAssistant, entry_id: str) -> Store[dict[str, Any]]:

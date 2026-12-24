@@ -1,0 +1,124 @@
+# Actions of the scrobblers for movies and shows. They only exist while one runs.
+
+import_plex_history:
+  fields:
+    config_entry_id: &entry
+      required: false
+      selector:
+        config_entry:
+          integration: lastfm_scrobbler
+    start_date:
+      required: false
+      example: "2025-01-01 00:00:00"
+      selector:
+        datetime:
+    dry_run:
+      required: false
+      default: true
+      selector:
+        boolean:
+
+add_to_watchlist: &watchlist
+  fields:
+    config_entry_id: *entry
+    media_type:
+      required: true
+      example: movie
+      selector:
+        select:
+          options:
+            - movie
+            - show
+    title: &text
+      required: false
+      selector:
+        text:
+    year: &year
+      required: false
+      selector:
+        number:
+          min: 1880
+          max: 2100
+          mode: box
+    trakt: *text
+    imdb: *text
+    tmdb: *text
+    tvdb: *text
+
+remove_from_watchlist: *watchlist
+
+mark_watched:
+  fields:
+    config_entry_id: *entry
+    media_type:
+      required: true
+      example: episode
+      selector:
+        select:
+          options:
+            - movie
+            - episode
+    title: *text
+    year: *year
+    season: &count
+      required: false
+      selector:
+        number:
+          min: 0
+          max: 10000
+          mode: box
+    episode: *count
+    trakt: *text
+    imdb: *text
+    tmdb: *text
+    tvdb: *text
+
+refresh_data:
+  fields:
+    config_entry_id: *entry
+
+report_playback:
+  fields:
+    config_entry_id: *entry
+    player: *text
+    state:
+      required: true
+      example: playing
+      selector:
+        select:
+          options:
+            - playing
+            - paused
+            - stopped
+    media_type:
+      required: false
+      selector:
+        select:
+          options:
+            - movie
+            - episode
+    title: *text
+    series_title: *text
+    season: *count
+    episode: *count
+    year: *year
+    duration:
+      required: false
+      selector:
+        number:
+          min: 0
+          max: 86400
+          unit_of_measurement: s
+          mode: box
+    position:
+      required: false
+      selector:
+        number:
+          min: 0
+          max: 86400
+          unit_of_measurement: s
+          mode: box
+    trakt: *text
+    imdb: *text
+    tmdb: *text
+    tvdb: *text

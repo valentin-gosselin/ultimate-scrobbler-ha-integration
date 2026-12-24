@@ -59,6 +59,11 @@ class Listen:
     track: Track
     listened_at: int
 
+    @property
+    def label(self) -> str:
+        """Name used in the logs."""
+        return f"{self.track.title} by {self.track.artist}"
+
 
 @dataclass(frozen=True)
 class Observation:

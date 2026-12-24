@@ -63,24 +63,15 @@ class Delivery:
         async with self._lock:
             while self.pending:
                 listen = self.pending[0]
-                track = listen.track
                 try:
                     await self._destination.submit(listen)
                 except DestinationRejected as err:
-                    _LOGGER.warning(
-                        "%s refused %s by %s: %s",
-                        self.name,
-                        track.title,
-                        track.artist,
-                        err,
-                    )
+                    _LOGGER.warning("%s refused %s: %s", self.name, listen.label, err)
                 except DestinationError as err:
                     self._postpone(now, err)
                     return
                 else:
-                    _LOGGER.info(
-                        "Scrobbled %s by %s to %s", track.title, track.artist, self.name
-                    )
+                    _LOGGER.info("Scrobbled %s to %s", listen.label, self.name)
                     if self._failures:
                         _LOGGER.info("%s is available again", self.name)
                     self._failures = 0

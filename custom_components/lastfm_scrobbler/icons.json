@@ -1,0 +1,55 @@
+{
+  "entity": {
+    "sensor": {
+      "upcoming_shows": {
+        "default": "mdi:calendar-clock"
+      },
+      "upcoming_movies": {
+        "default": "mdi:calendar-clock"
+      },
+      "next_to_watch": {
+        "default": "mdi:play-box-multiple"
+      },
+      "watchlist": {
+        "default": "mdi:bookmark-multiple"
+      },
+      "stats": {
+        "default": "mdi:chart-box"
+      },
+      "reco_shows": {
+        "default": "mdi:star-shooting"
+      },
+      "reco_movies": {
+        "default": "mdi:star-shooting"
+      },
+      "status": {
+        "default": "mdi:heart-pulse"
+      }
+    },
+    "button": {
+      "sync_history": {
+        "default": "mdi:history"
+      }
+    }
+  },
+  "services": {
+    "import_plex_history": {
+      "service": "mdi:history"
+    },
+    "add_to_watchlist": {
+      "service": "mdi:bookmark-plus"
+    },
+    "remove_from_watchlist": {
+      "service": "mdi:bookmark-minus"
+    },
+    "mark_watched": {
+      "service": "mdi:check-circle"
+    },
+    "refresh_data": {
+      "service": "mdi:refresh"
+    },
+    "report_playback": {
+      "service": "mdi:play-network"
+    }
+  }
+}

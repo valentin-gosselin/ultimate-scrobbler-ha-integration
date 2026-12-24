@@ -1,6 +1,9 @@
-"""Config flow for the scrobbler.
+"""Config flow for the scrobblers.
 
-An entry holds the behaviour (players, conditions...) and, when there is one, the
+An entry scrobbles music, or movies and shows. The steps of the second kind are
+in video/flow.py.
+
+A music entry holds the behaviour (players, conditions...) and, when there is one, the
 Last.fm account, stored the way it always was. Every other destination is a
 subentry, so accounts can be added or removed without touching the rest.
 
@@ -17,6 +20,7 @@ from typing import Any
 import pylast
 import voluptuous as vol
 from homeassistant.config_entries import (
+    SOURCE_INTEGRATION_DISCOVERY,
     SOURCE_REAUTH,
     SOURCE_RECONFIGURE,
     ConfigEntry,
@@ -53,6 +57,8 @@ from homeassistant.helpers.selector import (
 
 from .const import (
     CONF_ALL_PLAYERS,
+    CONF_KIND,
+    KIND_VIDEO,
     CONF_API_SECRET,
     CONF_CHECK_ENTITY,
     CONF_PERSONAL_PLAYERS,
@@ -81,6 +87,9 @@ from .destinations import (
     async_find_listenbrainz,
 )
 from .scrobbler import mass_providers
+from .video import flow as video_flow
+from .video import takeover
+from .video.trakt import TraktAuthError, TraktError, TraktNotFound
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -357,13 +366,18 @@ class _AccountSteps:
         )
 
 
-class ScrobblerConfigFlow(_AccountSteps, ConfigFlow, domain=DOMAIN):
+class ScrobblerConfigFlow(
+    _AccountSteps, video_flow.VideoSetupSteps, ConfigFlow, domain=DOMAIN
+):
     """Create a scrobbler."""
 
     VERSION = 1
 
     def __init__(self) -> None:
         """Initialize the flow state."""
+        self._video_init()
+        # Entry of Trakt Scrobbler offered by a discovery.
+        self._takeover_id: str | None = None
         self._account: dict[str, Any] = {}
         # First destination, when it is not Last.fm.
         self._destination: ConfigSubentryData | None = None
@@ -373,20 +387,80 @@ class ScrobblerConfigFlow(_AccountSteps, ConfigFlow, domain=DOMAIN):
     def async_get_supported_subentry_types(
         cls, config_entry: ConfigEntry
     ) -> dict[str, type[ConfigSubentryFlow]]:
-        """Allow any number of destinations."""
+        """Allow any number of destinations for music."""
+        if config_entry.data.get(CONF_KIND) == KIND_VIDEO:
+            return {}
         return {SUBENTRY_DESTINATION: DestinationFlow}
 
     @staticmethod
     @callback
     def async_get_options_flow(config_entry: ConfigEntry) -> OptionsFlow:
         """Return the flow changing the behaviour."""
+        if config_entry.data.get(CONF_KIND) == KIND_VIDEO:
+            return video_flow.VideoOptionsFlow()
         return ScrobblerOptionsFlow()
 
     async def async_step_user(
         self, user_input: dict[str, Any] | None = None
     ) -> ConfigFlowResult:
         """Choose what to scrobble."""
-        return self.async_show_menu(step_id="user", menu_options=["music"])
+        options = ["music", "video"]
+        if takeover.candidates(self.hass):
+            options.append("takeover")
+        return self.async_show_menu(step_id="user", menu_options=options)
+
+    async def async_step_video(
+        self, user_input: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
+        """Choose how to connect Trakt."""
+        return self.async_show_menu(
+            step_id="video", menu_options=["trakt", "trakt_own"]
+        )
+
+    async def async_step_integration_discovery(
+        self, discovery_info: dict[str, Any]
+    ) -> ConfigFlowResult:
+        """Offer to take over an installation of Trakt Scrobbler."""
+        self._takeover_id = discovery_info["entry_id"]
+        await self.async_set_unique_id(f"takeover_{self._takeover_id}")
+        self._abort_if_unique_id_configured()
+        return await self.async_step_takeover()
+
+    async def async_step_takeover(
+        self, user_input: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
+        """Take over Trakt Scrobbler: account, settings, entities and history."""
+        old = next(
+            (
+                entry
+                for entry in takeover.candidates(self.hass)
+                if self._takeover_id in (None, entry.entry_id)
+            ),
+            None,
+        )
+        if old is None:
+            return self.async_abort(reason="nothing_to_take_over")
+        placeholders = {"name": old.title}
+        self.context["title_placeholders"] = placeholders
+        if user_input is None:
+            return self.async_show_form(
+                step_id="takeover",
+                data_schema=vol.Schema({}),
+                description_placeholders=placeholders,
+            )
+        try:
+            data = await takeover.async_prepare(self.hass, old)
+        except TraktAuthError:
+            return self.async_abort(reason="takeover_auth")
+        except (TraktError, TraktNotFound):
+            return self.async_abort(reason="cannot_connect")
+        except takeover.TakeoverError as err:
+            return self.async_abort(
+                reason="takeover_failed", description_placeholders={"error": str(err)}
+            )
+        if self.source != SOURCE_INTEGRATION_DISCOVERY:
+            await self.async_set_unique_id(f"takeover_{old.entry_id}")
+        return self.async_create_entry(title=old.title, data=data)
 
     async def async_step_music(
         self, user_input: dict[str, Any] | None = None
@@ -446,7 +520,9 @@ class ScrobblerConfigFlow(_AccountSteps, ConfigFlow, domain=DOMAIN):
     async def async_step_reauth(
         self, entry_data: Mapping[str, Any]
     ) -> ConfigFlowResult:
-        """Connect Last.fm again after the session was revoked."""
+        """Connect the account again after it was refused."""
+        if entry_data.get(CONF_KIND) == KIND_VIDEO:
+            return await self.async_step_trakt_reauth()
         return await self.async_step_reauth_confirm()
 
     async def async_step_reauth_confirm(

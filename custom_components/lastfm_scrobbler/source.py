@@ -71,8 +71,8 @@ def read_player(
     if music_only and content_type is not None and content_type != "music":
         return None
 
-    artist = _text(attributes.get("media_artist"))
-    title = _text(attributes.get("media_title"))
+    artist = clean_text(attributes.get("media_artist"))
+    title = clean_text(attributes.get("media_title"))
     if not artist or not title:
         return None
 
@@ -82,21 +82,21 @@ def read_player(
         # The main artist comes first.
         artist = artist.split("/")[0].strip() or artist
 
-    album = _text(attributes.get("media_album_name"))
-    album_artist = _text(attributes.get("media_album_artist"))
-    duration = _seconds(attributes.get("media_duration"))
+    album = clean_text(attributes.get("media_album_name"))
+    album_artist = clean_text(attributes.get("media_album_artist"))
+    duration = to_seconds(attributes.get("media_duration"))
     allowed = True
 
     if from_mass and isinstance(content_id, str) and "radio" in content_id:
         # The album is the station name and the duration is meaningless.
         station, album, album_artist, duration = album, None, None, None
     else:
-        station = album or _text(attributes.get("media_station"))
+        station = album or clean_text(attributes.get("media_station"))
     if not duration and station and station.lower() in artist.lower():
         # Station jingle or news, credited to the station itself.
         allowed = False
 
-    position = _position(attributes, now)
+    position = read_position(attributes, now)
     return Observation(
         player=entity_id,
         track=Track(artist, title, album, album_artist, duration),
@@ -118,7 +118,7 @@ def _provider(content_id: Any) -> str | None:
     return content_id.split("://", 1)[0].strip().lower() or None
 
 
-def _text(value: Any) -> str | None:
+def clean_text(value: Any) -> str | None:
     """Clean a text attribute. Emby and Jellyfin may return lists."""
     if isinstance(value, (list, tuple)):
         value = next((item for item in value if item), None)
@@ -127,7 +127,7 @@ def _text(value: Any) -> str | None:
     return str(value).strip() or None
 
 
-def _seconds(value: Any) -> int | None:
+def to_seconds(value: Any) -> int | None:
     try:
         seconds = int(float(value))
     except (TypeError, ValueError, OverflowError):
@@ -135,7 +135,7 @@ def _seconds(value: Any) -> int | None:
     return seconds if seconds > 0 else None
 
 
-def _position(attributes: Mapping[str, Any], now: float) -> float | None:
+def read_position(attributes: Mapping[str, Any], now: float) -> float | None:
     """Return the current position: the reported one plus the time since then."""
     updated_at = attributes.get("media_position_updated_at")
     if isinstance(updated_at, datetime):

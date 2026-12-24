@@ -5,14 +5,20 @@
       "auth_failed": "Ошибка авторизации. Убедитесь, что вы нажали «Да, разрешить доступ» на странице Last.fm, затем отправьте снова.",
       "cannot_connect": "Сервис недоступен. Проверьте адрес и попробуйте снова.",
       "invalid_token": "Токен отклонён.",
-      "invalid_auth": "Неверное имя пользователя или пароль."
+      "invalid_auth": "Неверное имя пользователя или пароль.",
+      "code_expired": "This code is no longer valid. Here is a new one.",
+      "not_authorized_yet": "Trakt has not received the code yet. Enter it on the Trakt page, then submit again.",
+      "plex_not_authorized_yet": "Plex has not confirmed yet. Open the new link, sign in, then submit again.",
+      "plex_cannot_connect": "The Plex server could not be reached. Check the address and try again."
     },
     "step": {
       "user": {
         "title": "Настройка Ultimate Scrobbler",
         "description": "Что вы хотите скробблить?",
         "menu_options": {
-          "music": "Музыку"
+          "music": "Музыку",
+          "video": "Movies and shows",
+          "takeover": "Take over my Trakt Scrobbler installation"
         }
       },
       "music": {
@@ -72,12 +78,110 @@
       "reauth_confirm": {
         "title": "Повторное подключение Last.fm",
         "description": "Last.fm отклоняет сохранённую сессию. Прослушивания сохраняются и будут отправлены после повторного подключения учётной записи."
+      },
+      "video": {
+        "title": "Movies and shows",
+        "description": "What you watch is sent to your Trakt account. Connect it first.",
+        "menu_options": {
+          "trakt": "Connect with Trakt (recommended)",
+          "trakt_own": "Advanced: use my own Trakt app"
+        }
+      },
+      "trakt_own": {
+        "title": "Use my own Trakt app",
+        "description": "Create an app at {apps_url} and copy its client ID and client secret here.",
+        "data": {
+          "client_id": "Client ID",
+          "client_secret": "Client secret"
+        }
+      },
+      "trakt": {
+        "title": "Connect with Trakt",
+        "description": "1. Open {url} and enter this code: **{code}**\n\n2. Come back here and submit to finish."
+      },
+      "trakt_reauth": {
+        "title": "Connect Trakt again",
+        "description": "Trakt refuses the saved session. What you watched is kept and will be sent once your account is connected again."
+      },
+      "video_behaviour": {
+        "title": "What to scrobble",
+        "description": "Choose the players to follow. A movie or an episode counts once this share of it has been watched.",
+        "data": {
+          "name": "Name",
+          "media_players": "Media players to follow (ordered by priority)",
+          "all_players": "Follow ALL media players (ignores the selection above)",
+          "excluded_players": "Players never to follow",
+          "scrobble_percentage": "Counts as watched after",
+          "update_watching": "Also show what I am watching on Trakt",
+          "match_by_title": "Find by title what players do not identify",
+          "check_entity": "Optional: only scrobble when ALL selected entities are \"positive\" (person=home, switch=on, etc.)"
+        },
+        "data_description": {
+          "all_players": "Players added later are followed too.",
+          "excluded_players": "Only used when all players are followed.",
+          "match_by_title": "For players that give a title but no identifier. A movie needs its year or its length, an episode needs its show, season and number. Scrobbled only when Trakt has exactly one match. Plex, Jellyfin, Emby and Kodi players never need this.",
+          "check_entity": "For example a person, so that nothing is scrobbled while you are away."
+        }
+      },
+      "plex": {
+        "title": "Plex (optional)",
+        "description": "With your Plex server, what you watch is identified for sure, and what you watched outside Home Assistant can be sent to Trakt too.",
+        "menu_options": {
+          "plex_sign_in": "Sign in with Plex (recommended)",
+          "plex_manual": "Enter the server address and a token",
+          "plex_skip": "Continue without Plex"
+        }
+      },
+      "plex_sign_in": {
+        "title": "Sign in with Plex",
+        "description": "1. Open this link and sign in: {url}\n\n2. Come back here and submit."
+      },
+      "plex_server": {
+        "title": "Plex server",
+        "description": "Choose your server, or type its address.",
+        "data": {
+          "plex_server_url": "Server"
+        }
+      },
+      "plex_manual": {
+        "title": "Plex server",
+        "description": "Enter the address of your server, for example {example_url}, and a Plex token.",
+        "data": {
+          "plex_server_url": "Server address",
+          "plex_token": "Plex token"
+        }
+      },
+      "plex_libraries": {
+        "title": "Plex libraries and history",
+        "description": "Choose what is read from your Plex server.",
+        "data": {
+          "plex_libraries": "Libraries to use",
+          "auto_sync_history": "Send my Plex watch history to Trakt automatically",
+          "auto_sync_interval_hours": "Check the Plex history every",
+          "import_on_setup": "Import my past Plex history now",
+          "import_start_date": "Import from this date"
+        },
+        "data_description": {
+          "plex_libraries": "Leave empty to use all of them.",
+          "auto_sync_history": "Covers what you watch on Plex without Home Assistant seeing it. Only your own Plex account, and never twice.",
+          "import_start_date": "Leave empty to import everything. What Trakt already has is skipped."
+        }
+      },
+      "takeover": {
+        "title": "Take over Trakt Scrobbler",
+        "description": "Ultimate Scrobbler now does everything Trakt Scrobbler did. Submit to move \"{name}\" here: your Trakt account, settings, Plex server, entities with their history, and the date of the last sync.\n\nNothing has to be configured again, and your dashboards and automations keep working. Trakt Scrobbler is only disabled, not removed: you can give everything back to it from the options of the new entry."
       }
     },
     "abort": {
       "cannot_connect": "Сервис недоступен. Проверьте адрес и попробуйте снова.",
-      "reauth_successful": "Учётная запись Last.fm снова подключена."
-    }
+      "reauth_successful": "Учётная запись Last.fm снова подключена.",
+      "already_configured": "Already done.",
+      "trakt_reauth_successful": "Your Trakt account is connected again.",
+      "nothing_to_take_over": "There is no Trakt Scrobbler installation to take over.",
+      "takeover_auth": "Trakt refuses the session saved by Trakt Scrobbler. Connect your account again there first, or set up movies and shows from scratch. Nothing was changed.",
+      "takeover_failed": "The takeover could not be done: {error}. Nothing was changed."
+    },
+    "flow_title": "{name}"
   },
   "config_subentries": {
     "destination": {
@@ -144,11 +248,14 @@
     }
   },
   "options": {
-    "title": "LastFM Scrobbler",
-    "error": {},
+    "title": "Ultimate Scrobbler",
+    "error": {
+      "plex_not_authorized_yet": "Plex has not confirmed yet. Open the new link, sign in, then submit again.",
+      "plex_cannot_connect": "The Plex server could not be reached. Check the address and try again."
+    },
     "step": {
       "init": {
-        "title": "Изменить LastFM Scrobbler",
+        "title": "Edit scrobbler",
         "data": {
           "scrobble_percentage": "Скробблить после воспроизведения этого процента длины трека.",
           "update_now_playing": "Также обновлять информацию «сейчас играет»",
@@ -160,7 +267,90 @@
           "all_players": "Скробблить со ВСЕХ плееров (игнорирует выбор ниже)"
         },
         "description": "Измените поведение скробблера. Учётные записи останутся без изменений."
+      },
+      "video": {
+        "title": "Movies and shows",
+        "menu_options": {
+          "behaviour": "Players and rules",
+          "sensors": "Trakt sensors",
+          "plex_sign_in": "Connect a Plex server (sign in)",
+          "plex_manual": "Connect a Plex server (address and token)",
+          "plex_change": "Plex libraries and automatic sync",
+          "plex_remove": "Disconnect the Plex server",
+          "give_back": "Give everything back to Trakt Scrobbler"
+        }
+      },
+      "behaviour": {
+        "title": "Players and rules",
+        "data": {
+          "media_players": "Media players to follow (ordered by priority)",
+          "all_players": "Follow ALL media players (ignores the selection above)",
+          "excluded_players": "Players never to follow",
+          "scrobble_percentage": "Counts as watched after",
+          "update_watching": "Also show what I am watching on Trakt",
+          "match_by_title": "Find by title what players do not identify",
+          "check_entity": "Optional: only scrobble when ALL selected entities are \"positive\" (person=home, switch=on, etc.)"
+        },
+        "data_description": {
+          "all_players": "Players added later are followed too.",
+          "excluded_players": "Only used when all players are followed.",
+          "match_by_title": "For players that give a title but no identifier. A movie needs its year or its length, an episode needs its show, season and number. Scrobbled only when Trakt has exactly one match. Plex, Jellyfin, Emby and Kodi players never need this.",
+          "check_entity": "For example a person, so that nothing is scrobbled while you are away."
+        }
+      },
+      "sensors": {
+        "title": "Trakt sensors",
+        "description": "Choose what is read from Trakt. Each group adds sensors usable in dashboards.",
+        "data": {
+          "enable_upcoming": "Upcoming shows and movies",
+          "enable_next_to_watch": "Next episodes to watch",
+          "enable_watchlist": "Watchlist",
+          "enable_stats": "Statistics",
+          "enable_recommendations": "Recommendations",
+          "upcoming_days": "Upcoming: look ahead"
+        }
+      },
+      "give_back": {
+        "title": "Give everything back to Trakt Scrobbler",
+        "description": "Submit to move the account, the entities and their history back to Trakt Scrobbler and enable it again. This entry is then removed."
+      },
+      "plex_sign_in": {
+        "title": "Sign in with Plex",
+        "description": "1. Open this link and sign in: {url}\n\n2. Come back here and submit."
+      },
+      "plex_server": {
+        "title": "Plex server",
+        "description": "Choose your server, or type its address.",
+        "data": {
+          "plex_server_url": "Server"
+        }
+      },
+      "plex_manual": {
+        "title": "Plex server",
+        "description": "Enter the address of your server, for example {example_url}, and a Plex token.",
+        "data": {
+          "plex_server_url": "Server address",
+          "plex_token": "Plex token"
+        }
+      },
+      "plex_libraries": {
+        "title": "Plex libraries and history",
+        "description": "Choose what is read from your Plex server.",
+        "data": {
+          "plex_libraries": "Libraries to use",
+          "auto_sync_history": "Send my Plex watch history to Trakt automatically",
+          "auto_sync_interval_hours": "Check the Plex history every"
+        },
+        "data_description": {
+          "plex_libraries": "Leave empty to use all of them.",
+          "auto_sync_history": "Covers what you watch on Plex without Home Assistant seeing it. Only your own Plex account, and never twice."
+        }
       }
+    },
+    "abort": {
+      "give_back_failed": "Giving back could not be done: {error}. Nothing was changed.",
+      "given_back": "Everything is back in Trakt Scrobbler.",
+      "cannot_connect": "Сервис недоступен. Проверьте адрес и попробуйте снова."
     }
   },
   "issues": {
@@ -171,14 +361,288 @@
     "mass_duplicates": {
       "title": "Music Assistant тоже скробблит ваши прослушивания",
       "description": "Music Assistant отправляет те же прослушивания в тот же сервис через: {plugins}. Поэтому треки, воспроизведённые через Music Assistant, учитываются дважды.\n\nОтключите этот плагин в настройках Music Assistant или, если хотите его оставить, исключите плееры Music Assistant из этого скробблера. Если используются разные учётные записи, предупреждение можно игнорировать."
+    },
+    "followed_players_silent": {
+      "title": "Nothing to scrobble from the followed players for {days} days",
+      "description": "The players followed by \"{entry}\" have shown no movie or episode for {days} days, while others did: {players}.\n\nIf you now watch on these, add them in the options of \"{entry}\", or turn on \"Follow ALL media players\". You can ignore this warning if those players are not yours."
+    },
+    "takeover_failed": {
+      "title": "Trakt Scrobbler could not be taken over",
+      "description": "Moving Trakt Scrobbler to \"{entry}\" failed: {error}.\n\nEverything was put back: Trakt Scrobbler works as before. Reload \"{entry}\" to try again, or delete it to keep Trakt Scrobbler."
     }
   },
   "selector": {
     "provider_filter_mode": {
       "options": {
-        "off": "Выкл — скробблить все провайдеры",
-        "blocklist": "Чёрный список — скробблить все, кроме указанных ниже",
-        "allowlist": "Белый список — скробблить только указанные ниже"
+        "off": "Выкл: скробблить все провайдеры",
+        "blocklist": "Чёрный список: скробблить все, кроме указанных ниже",
+        "allowlist": "Белый список: скробблить только указанные ниже"
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "upcoming_shows": {
+        "name": "Upcoming shows"
+      },
+      "upcoming_movies": {
+        "name": "Upcoming movies"
+      },
+      "next_to_watch": {
+        "name": "Next to watch"
+      },
+      "watchlist": {
+        "name": "Watchlist"
+      },
+      "stats": {
+        "name": "Stats"
+      },
+      "reco_shows": {
+        "name": "Recommended shows"
+      },
+      "reco_movies": {
+        "name": "Recommended movies"
+      },
+      "status": {
+        "name": "Status",
+        "state": {
+          "ok": "OK",
+          "degraded": "Needs attention"
+        }
+      }
+    },
+    "button": {
+      "sync_history": {
+        "name": "Sync Plex history"
+      }
+    }
+  },
+  "exceptions": {
+    "no_video_entry": {
+      "message": "No scrobbler for movies and shows is running with this ID."
+    },
+    "trakt_failed": {
+      "message": "Trakt did not accept the request: {error}"
+    },
+    "episode_needs_ids": {
+      "message": "Give an identifier: the one of the show with season and episode, or the one of the episode."
+    }
+  },
+  "services": {
+    "import_plex_history": {
+      "name": "Import Plex history",
+      "description": "Sends what you watched on Plex since a date to Trakt, with the real dates. What Trakt already has is skipped.",
+      "fields": {
+        "start_date": {
+          "name": "Start date",
+          "description": "Only what was watched from this date on. The last 30 days when empty."
+        },
+        "dry_run": {
+          "name": "Dry run",
+          "description": "When on, nothing is sent: what would be added is counted, and listed in the log."
+        },
+        "config_entry_id": {
+          "name": "Scrobbler",
+          "description": "ID of the config entry to use. Only needed with several Trakt accounts."
+        }
+      }
+    },
+    "add_to_watchlist": {
+      "name": "Add to watchlist",
+      "description": "Adds a movie or a show to your Trakt watchlist.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Scrobbler",
+          "description": "ID of the config entry to use. Only needed with several Trakt accounts."
+        },
+        "media_type": {
+          "name": "Media type",
+          "description": "What kind of item this is."
+        },
+        "title": {
+          "name": "Title",
+          "description": "Title, used by Trakt when no identifier is given."
+        },
+        "year": {
+          "name": "Year",
+          "description": "Release year."
+        },
+        "trakt": {
+          "name": "Trakt ID",
+          "description": "Identifier on Trakt."
+        },
+        "imdb": {
+          "name": "IMDb ID",
+          "description": "Identifier on IMDb, such as tt0113277."
+        },
+        "tmdb": {
+          "name": "TMDB ID",
+          "description": "Identifier on TMDB."
+        },
+        "tvdb": {
+          "name": "TVDB ID",
+          "description": "Identifier on TVDB."
+        }
+      }
+    },
+    "remove_from_watchlist": {
+      "name": "Remove from watchlist",
+      "description": "Removes a movie or a show from your Trakt watchlist.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Scrobbler",
+          "description": "ID of the config entry to use. Only needed with several Trakt accounts."
+        },
+        "media_type": {
+          "name": "Media type",
+          "description": "What kind of item this is."
+        },
+        "title": {
+          "name": "Title",
+          "description": "Title, used by Trakt when no identifier is given."
+        },
+        "year": {
+          "name": "Year",
+          "description": "Release year."
+        },
+        "trakt": {
+          "name": "Trakt ID",
+          "description": "Identifier on Trakt."
+        },
+        "imdb": {
+          "name": "IMDb ID",
+          "description": "Identifier on IMDb, such as tt0113277."
+        },
+        "tmdb": {
+          "name": "TMDB ID",
+          "description": "Identifier on TMDB."
+        },
+        "tvdb": {
+          "name": "TVDB ID",
+          "description": "Identifier on TVDB."
+        }
+      }
+    },
+    "mark_watched": {
+      "name": "Mark as watched",
+      "description": "Adds a movie or an episode to your Trakt history, watched now.",
+      "fields": {
+        "season": {
+          "name": "Season",
+          "description": "Season number. With it, the identifiers are those of the show."
+        },
+        "episode": {
+          "name": "Episode",
+          "description": "Episode number in the season."
+        },
+        "config_entry_id": {
+          "name": "Scrobbler",
+          "description": "ID of the config entry to use. Only needed with several Trakt accounts."
+        },
+        "media_type": {
+          "name": "Media type",
+          "description": "What kind of item this is."
+        },
+        "title": {
+          "name": "Title",
+          "description": "Title, used by Trakt when no identifier is given."
+        },
+        "year": {
+          "name": "Year",
+          "description": "Release year."
+        },
+        "trakt": {
+          "name": "Trakt ID",
+          "description": "Identifier on Trakt."
+        },
+        "imdb": {
+          "name": "IMDb ID",
+          "description": "Identifier on IMDb, such as tt0113277."
+        },
+        "tmdb": {
+          "name": "TMDB ID",
+          "description": "Identifier on TMDB."
+        },
+        "tvdb": {
+          "name": "TVDB ID",
+          "description": "Identifier on TVDB."
+        }
+      }
+    },
+    "refresh_data": {
+      "name": "Refresh Trakt data",
+      "description": "Reads the data of the Trakt sensors again now.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Scrobbler",
+          "description": "ID of the config entry to use. Only needed with several Trakt accounts."
+        }
+      }
+    },
+    "report_playback": {
+      "name": "Report a playback",
+      "description": "Tells the scrobbler what a device is playing, for sources Home Assistant has no media player for. Call it when playback starts, pauses, resumes and stops, and from time to time with the position.",
+      "fields": {
+        "player": {
+          "name": "Player",
+          "description": "Any name telling your sources apart."
+        },
+        "state": {
+          "name": "State",
+          "description": "What the player is doing."
+        },
+        "series_title": {
+          "name": "Show title",
+          "description": "Title of the show, for an episode."
+        },
+        "duration": {
+          "name": "Duration",
+          "description": "Length in seconds."
+        },
+        "position": {
+          "name": "Position",
+          "description": "Position reached, in seconds."
+        },
+        "config_entry_id": {
+          "name": "Scrobbler",
+          "description": "ID of the config entry to use. Only needed with several Trakt accounts."
+        },
+        "media_type": {
+          "name": "Media type",
+          "description": "What kind of item this is."
+        },
+        "title": {
+          "name": "Title",
+          "description": "Title, used by Trakt when no identifier is given."
+        },
+        "year": {
+          "name": "Year",
+          "description": "Release year."
+        },
+        "trakt": {
+          "name": "Trakt ID",
+          "description": "Identifier on Trakt."
+        },
+        "imdb": {
+          "name": "IMDb ID",
+          "description": "Identifier on IMDb, such as tt0113277."
+        },
+        "tmdb": {
+          "name": "TMDB ID",
+          "description": "Identifier on TMDB."
+        },
+        "tvdb": {
+          "name": "TVDB ID",
+          "description": "Identifier on TVDB."
+        },
+        "season": {
+          "name": "Season",
+          "description": "Season number. With it, the identifiers are those of the show."
+        },
+        "episode": {
+          "name": "Episode",
+          "description": "Episode number in the season."
+        }
       }
     }
   }

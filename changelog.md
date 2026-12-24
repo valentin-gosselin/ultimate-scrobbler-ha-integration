@@ -39,7 +39,7 @@ Rewritten from the ground up. Existing scrobblers keep their Last.fm account, th
 - The options flow now edits only the scrobbler behaviour; your Last.fm connection stays as configured.
 
 ### Compatibility
-- **Existing setups keep working unchanged.** Entries created with the previous manual method still store and use the same `api_key` / `api_secret` / `session_key`, and the media player is untouched — no re-authentication needed after updating.
+- **Existing setups keep working unchanged.** Entries created with the previous manual method still store and use the same `api_key` / `api_secret` / `session_key`, and the media player is untouched: no re-authentication needed after updating.
 
 ## [1.5.0] - 2026-07-21
 

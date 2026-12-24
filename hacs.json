@@ -1,7 +1,9 @@
 {
   "name": "Ultimate Scrobbler",
   "domains": [
-    "media_player"
+    "media_player",
+    "sensor",
+    "button"
   ],
   "documentation": "https://github.com/valentin-gosselin/lastfm-scrobbler-ha-integration",
   "issue_tracker": "https://github.com/valentin-gosselin/lastfm-scrobbler-ha-integration/issues",

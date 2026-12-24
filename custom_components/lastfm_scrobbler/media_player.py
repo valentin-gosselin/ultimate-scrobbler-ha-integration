@@ -13,7 +13,7 @@ from homeassistant.const import CONF_NAME
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
-from .const import DOMAIN
+from .const import CONF_KIND, DOMAIN, KIND_VIDEO
 from .scrobbler import Scrobbler, ScrobblerConfigEntry
 
 
@@ -23,6 +23,11 @@ async def async_setup_entry(
     async_add_entities: AddEntitiesCallback,
 ) -> None:
     """Add the entity of a scrobbler."""
+    if entry.data.get(CONF_KIND) == KIND_VIDEO:
+        from .video.entities import VideoMediaPlayer  # noqa: PLC0415
+
+        async_add_entities([VideoMediaPlayer(entry)])
+        return
     async_add_entities(
         [ScrobblerMediaPlayer(entry.data[CONF_NAME], entry.runtime_data)]
     )
