@@ -1,5 +1,6 @@
 """Taking over an installation of Trakt Scrobbler, and giving it back."""
 
+import asyncio
 import time
 from unittest.mock import AsyncMock, patch
 
@@ -453,3 +454,37 @@ async def test_takeover_on_an_older_home_assistant(
         new = (await take_over(hass))["result"]
     assert new.state is ConfigEntryState.LOADED
     assert_moved(hass, new)
+
+
+async def test_give_back_waits_for_a_token_being_renewed(
+    hass, hass_storage, trakt, old_integration, aioclient_mock
+):
+    """The old entry must get the tokens Trakt is handing out, not the dead ones."""
+    old = await old_installation(hass, hass_storage)
+    new = (await take_over(hass))["result"]
+    answered = asyncio.Event()
+    usual = trakt._handle
+
+    async def handle(method, url, data):
+        if url.path == "/oauth/token":
+            await answered.wait()
+        return await usual(method, url, data)
+
+    for mock in aioclient_mock._mocks:
+        mock.side_effect = handle
+    hass.config_entries.async_update_entry(
+        new, data={**new.data, "created_at": time.time() - 40 * 86400}
+    )
+    asking = hass.async_create_task(new.runtime_data.client.get("/users/settings"))
+    await asyncio.sleep(0.01)
+    assert len(trakt.refreshes) == 0
+
+    giving = hass.async_create_task(give_back(hass, new))
+    await asyncio.sleep(0.05)
+    assert old.disabled_by
+    answered.set()
+    assert (await giving)["reason"] == "given_back"
+    await asking
+    assert len(trakt.refreshes) == 1
+    assert old.data["refresh_token"] == "refresh-2"
+    assert old.state is ConfigEntryState.LOADED
