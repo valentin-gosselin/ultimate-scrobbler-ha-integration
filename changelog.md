@@ -2,11 +2,17 @@
 
 All notable changes to this project will be documented in this file.
 
-## [2.0.0] - Unreleased
+## [2.0.0] - 2026-12-24
 
-Rewritten from the ground up. Existing scrobblers keep their Last.fm account, their options and their entity.
+LastFM Scrobbler becomes **Ultimate Scrobbler**: the same integration, rewritten from the ground up, which now also scrobbles movies and shows to Trakt. Existing scrobblers keep their Last.fm account, their options and their entity, with nothing to do. The domain, the folder and the entity ids do not change.
 
 ### Added
+- **Movies and shows**: a second kind of scrobbler sends what you watch to **Trakt**, with the "watching" status, from Plex, Jellyfin, Emby and Kodi players, and from any other player that exposes enough to identify what plays. It is added from the first setup step and is separate from music: nothing new is installed or shown for people who only scrobble music.
+- **Plex**: sign in with Plex, choose your libraries, and send to Trakt what you watched without Home Assistant seeing it, automatically or with `import_plex_history`, with the real dates and without duplicates.
+- **Trakt sensors** (upcoming, next to watch, watchlist, stats, recommendations, status), the `custom:trakt-card` dashboard card, and the actions `add_to_watchlist`, `remove_from_watchlist`, `mark_watched`, `refresh_data` and `report_playback`.
+- **Takeover of Trakt Scrobbler** in one confirmation: account, options, Plex server, entity ids with their history and last sync date. The old integration is disabled, not removed, its actions keep answering under their old name, and everything can be given back from the options.
+- A repair notice when the players you follow stay silent for two weeks while others show movies or episodes.
+- Diagnostics for movies and shows, with the reason why something was not recognised.
 - **Several destinations**: besides Last.fm, send your listens to **ListenBrainz**, **Libre.fm**, and self-hosted **Koito** or **Maloja** servers. Add as many as you want from the page of the integration.
 - **Nothing is lost during an outage**: listens a service could not receive are saved, survive a restart, and are sent later with their original time.
 - **Provider filter for each destination**: exclude a provider from Last.fm, for example, and keep it everywhere else.

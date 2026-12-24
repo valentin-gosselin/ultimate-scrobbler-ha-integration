@@ -590,5 +590,5 @@ if (!window.customCards.some((card) => card.type === "trakt-card")) window.custo
     "Upcoming, next-to-watch, watchlist, stats and recommendations from Trakt.",
   preview: true,
   documentationURL:
-    "https://github.com/valentin-gosselin/lastfm-scrobbler-ha-integration#trakt-card",
+    "https://github.com/valentin-gosselin/lastfm-scrobbler-ha-integration#sensors-and-dashboard-card",
 });
