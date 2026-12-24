@@ -411,10 +411,14 @@ class VideoSetupSteps(TraktSteps, PlexSteps):
     async def _trakt_connected(self, account: dict[str, Any]):
         if self.source == SOURCE_REAUTH:
             entry = self._get_reauth_entry()
-            # Tokens alone do not reload the entry: do it, it was failing.
-            return self.async_update_reload_and_abort(
-                entry, data_updates=account, reason="trakt_reauth_successful"
+            self.hass.config_entries.async_update_entry(
+                entry, data={**entry.data, **account}
             )
+            # Tokens alone do not reload the entry: do it, it was failing. Not
+            # with async_update_reload_and_abort, which is not meant for
+            # entries that listen to their own updates.
+            self.hass.config_entries.async_schedule_reload(entry.entry_id)
+            return self.async_abort(reason="trakt_reauth_successful")
         self._video |= account
         return await self.async_step_video_behaviour()
 

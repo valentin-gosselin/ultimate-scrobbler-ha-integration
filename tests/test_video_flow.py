@@ -3,6 +3,7 @@
 from unittest.mock import patch
 
 import pytest
+from homeassistant import config_entries
 from homeassistant.config_entries import ConfigEntryState
 from homeassistant.data_entry_flow import FlowResultType
 
@@ -172,9 +173,17 @@ async def test_reauth(hass, freezer, trakt):
     result = await configure(flow["flow_id"], {})
     assert result["step_id"] == "trakt"
     trakt.authorized = True
-    result = await configure(flow["flow_id"], {})
-    await hass.async_block_till_done(wait_background_tasks=True)
+    scrobbler = entry.runtime_data
+    # Home Assistant warns when this helper meets an entry with an update listener.
+    with patch.object(
+        config_entries.ConfigFlow,
+        "async_update_reload_and_abort",
+        side_effect=AssertionError,
+    ):
+        result = await configure(flow["flow_id"], {})
+        await hass.async_block_till_done(wait_background_tasks=True)
     assert result["reason"] == "trakt_reauth_successful"
+    assert entry.runtime_data is not scrobbler
     assert entry.data["refresh_token"] == "refresh-1"
     assert entry.data["media_players"] == [PLAYER]
     assert entry.state is ConfigEntryState.LOADED
