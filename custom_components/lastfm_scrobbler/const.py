@@ -9,6 +9,15 @@ CONF_SESSION_KEY = "session_key"
 CONF_PROVIDER_FILTER_MODE = "provider_filter_mode"
 CONF_PROVIDER_FILTER_LIST = "provider_filter_list"
 CONF_ALL_PLAYERS = "all_players"
+CONF_PERSONAL_PLAYERS = "personal_players"
+
+# Every destination other than the Last.fm account of the entry is a subentry.
+SUBENTRY_DESTINATION = "destination"
+CONF_TYPE = "type"
+TYPE_LASTFM = "lastfm"
+TYPE_LIBREFM = "librefm"
+TYPE_LISTENBRAINZ = "listenbrainz"
+LISTENBRAINZ_URL = "https://api.listenbrainz.org"
 
 # Built-in Last.fm API app credentials so users don't have to create their own
 # app or paste an api key / secret / session key. Last.fm treats the api key as

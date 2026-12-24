@@ -1,48 +1,38 @@
 """The scrobbler integration."""
 
-import asyncio
-import logging
+from __future__ import annotations
 
-from homeassistant import config_entries, core
 from homeassistant.const import Platform
+from homeassistant.core import HomeAssistant
 
-from .const import DOMAIN
-
-_LOGGER = logging.getLogger(__name__)
+from .scrobbler import Scrobbler, ScrobblerConfigEntry, storage
 
 PLATFORMS: list[Platform] = [Platform.MEDIA_PLAYER]
 
 
-async def async_setup_entry(
-    hass: core.HomeAssistant, entry: config_entries.ConfigEntry
-) -> bool:
-    """Set up platform from a ConfigEntry."""
-    hass.data.setdefault(DOMAIN, {})
-    hass.data[DOMAIN][entry.entry_id] = entry.data
-    hass_data = dict(entry.data)
-    hass.data[DOMAIN][entry.entry_id] = hass_data
-    entry.async_on_unload(entry.add_update_listener(options_update_listener))
+async def async_setup_entry(hass: HomeAssistant, entry: ScrobblerConfigEntry) -> bool:
+    """Set up a scrobbler."""
+    entry.runtime_data = Scrobbler(hass, entry)
+    await entry.runtime_data.async_start()
+    # Also called when a destination is added, changed or removed.
+    entry.async_on_unload(entry.add_update_listener(_async_reload))
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
-
     return True
 
 
-async def options_update_listener(
-    hass: core.HomeAssistant, config_entry: config_entries.ConfigEntry
-):
-    """Handle options update."""
-    _LOGGER.debug("Handle options update")
-    await hass.config_entries.async_reload(config_entry.entry_id)
+async def _async_reload(hass: HomeAssistant, entry: ScrobblerConfigEntry) -> None:
+    """Apply the new configuration."""
+    await hass.config_entries.async_reload(entry.entry_id)
 
 
-async def async_unload_entry(
-    hass: core.HomeAssistant, entry: config_entries.ConfigEntry
-) -> bool:
-    """Unload a config entry."""
-    unload_ok = await hass.config_entries.async_unload_platforms(entry, PLATFORMS)
+async def async_unload_entry(hass: HomeAssistant, entry: ScrobblerConfigEntry) -> bool:
+    """Unload a scrobbler."""
+    unloaded = await hass.config_entries.async_unload_platforms(entry, PLATFORMS)
+    if unloaded:
+        await entry.runtime_data.async_stop()
+    return unloaded
 
-    # Remove config entry from domain.
-    if unload_ok:
-        hass.data[DOMAIN].pop(entry.entry_id)
 
-    return unload_ok
+async def async_remove_entry(hass: HomeAssistant, entry: ScrobblerConfigEntry) -> None:
+    """Delete the saved queues."""
+    await storage(hass, entry.entry_id).async_remove()

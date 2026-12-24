@@ -2,6 +2,33 @@
 
 All notable changes to this project will be documented in this file.
 
+## [2.0.0] - Unreleased
+
+Rewritten from the ground up. Existing scrobblers keep their Last.fm account, their options and their entity.
+
+### Added
+- **Several destinations**: besides Last.fm, send your listens to **ListenBrainz**, **Libre.fm**, and self-hosted **Koito** or **Maloja** servers. Add as many as you want from the page of the integration.
+- **Nothing is lost during an outage**: listens a service could not receive are saved, survive a restart, and are sent later with their original time.
+- **Provider filter for each destination**: exclude a provider from Last.fm, for example, and keep it everywhere else.
+- **Personal players**: your phone, for example, is scrobbled even when you are not home, while the speakers at home are not.
+- **Album artist** is now sent (#25).
+- A repair notice when a Music Assistant plugin scrobbles to the same service, which counts every track twice.
+- When Last.fm revokes the session, Home Assistant asks you to connect again. Listens are kept meanwhile.
+- The entity shows the last scrobble and the number of listens waiting.
+
+### Changed
+- Listening time is measured instead of reading the position of the player: skipping ahead no longer counts, nor does the time while your conditions are not met.
+- The same playback shown by several players counts once, and a track played again counts again.
+- Scrobbles carry the time the track started, as Last.fm expects, instead of the time they were sent.
+- Radio songs count after 30 seconds instead of immediately, so skipping through stations is no longer scrobbled.
+- Tracks of 30 seconds or less are no longer scrobbled, as Last.fm asks.
+- The entity is now `playing` or `idle` instead of `unknown`, and the current track disappears when the music stops.
+- Requires Home Assistant 2025.6 or later.
+
+### Fixed
+- The list of conditions, players or providers can be emptied from the options.
+- A condition entity that no longer exists stopped the scrobbler with an error. It now counts as not met.
+
 ## [1.6.0] - 2026-08-07
 
 ### Added

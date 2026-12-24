@@ -2,53 +2,137 @@
   "config": {
     "title": "LastFM Scrobbler",
     "error": {
-      "auth_failed": "Autorización fallida. Asegúrese de haber hecho clic en «Sí, permitir acceso» en la página de Last.fm y vuelva a enviar."
+      "auth_failed": "Autorización fallida. Asegúrese de haber hecho clic en «Sí, permitir acceso» en la página de Last.fm y vuelva a enviar.",
+      "cannot_connect": "No se pudo contactar con el servicio. Compruebe la dirección e inténtelo de nuevo.",
+      "invalid_token": "Este token fue rechazado.",
+      "invalid_auth": "Nombre de usuario o contraseña incorrectos."
     },
     "step": {
       "user": {
         "title": "Configurar LastFM Scrobbler",
         "menu_options": {
           "connect": "Conectar con Last.fm (recomendado)",
+          "listenbrainz": "ListenBrainz, Koito, Maloja o un servidor compatible",
+          "librefm": "Libre.fm",
           "advanced": "Avanzado: usar mi propia app de API"
         },
-        "description": "Elija cómo conectarse. «Conectar con Last.fm» usa una app integrada: solo autorice y listo, nada que crear."
+        "description": "Elija adónde se envían sus escuchas. Podrá añadir otros destinos más tarde desde la página de la integración."
       },
       "connect": {
         "title": "Conectar con Last.fm",
-        "data": {
-          "name": "Nombre de la entidad scrobbler que se creará"
-        },
         "description": "1. Abra este enlace y haga clic en «Sí, permitir acceso»: {auth_url}\n\n2. Vuelva aquí y envíe para terminar. Su sesión de Last.fm nunca caduca, así que solo lo hace una vez."
+      },
+      "listenbrainz": {
+        "title": "Conectar ListenBrainz o un servidor compatible",
+        "description": "Para ListenBrainz, conserve la dirección y copie su token desde {token_url}. Para Koito o Maloja, introduzca la dirección de su servidor (por ejemplo {example_url}) y una clave API creada en él.",
+        "data": {
+          "url": "Dirección del servidor",
+          "token": "Token de usuario"
+        }
+      },
+      "librefm": {
+        "title": "Conectar con Libre.fm",
+        "description": "Su contraseña solo se usa para abrir una sesión y no se guarda.",
+        "data": {
+          "username": "Nombre de usuario",
+          "password": "Contraseña"
+        }
+      },
+      "advanced": {
+        "title": "Configuración avanzada",
+        "data": {
+          "api_key": "Clave API de last.fm",
+          "api_secret": "Secreto API de last.fm",
+          "session_key": "Clave de sesión de last.fm"
+        },
+        "description": "Proporcione sus propias credenciales de API de Last.fm. Cree una app en {api_account_url} para obtener una clave y un secreto de API, y luego genere una clave de sesión."
       },
       "behaviour": {
         "title": "Comportamiento del scrobbler",
         "data": {
+          "name": "Nombre de la entidad scrobbler que se creará",
           "scrobble_percentage": "Hacer scrobble tras reproducir este porcentaje de la duración de la pista.",
-          "update_now_playing": "Marque para actualizar también la info «reproduciendo ahora» en last.fm",
+          "update_now_playing": "Actualizar también la información «en reproducción»",
           "entity_id": "Seleccione los reproductores para hacer scrobble (ordenados por prioridad)",
           "check_entity": "Opcional: solo hacer scrobble si TODAS las entidades seleccionadas son «positivas» (persona=en casa, interruptor=encendido, etc.)",
+          "personal_players": "Opcional: reproductores personales (teléfono, auriculares...), que siempre hacen scrobble sin importar las entidades anteriores",
           "provider_filter_mode": "Filtro de proveedores de Music Assistant",
           "provider_filter_list": "Proveedores de Music Assistant a filtrar (p. ej. Tidal)",
           "all_players": "Hacer scrobble desde TODOS los reproductores (ignora la selección de abajo)"
         },
         "description": "Configure el comportamiento de este scrobbler."
       },
-      "advanced": {
-        "title": "Configuración avanzada",
-        "data": {
-          "name": "Nombre de la entidad scrobbler que se creará",
-          "api_key": "Clave API de last.fm",
-          "api_secret": "Secreto API de last.fm",
-          "session_key": "Clave de sesión de last.fm",
-          "scrobble_percentage": "Hacer scrobble tras reproducir este porcentaje de la duración de la pista.",
-          "update_now_playing": "Marque para actualizar también la info «reproduciendo ahora» en last.fm",
-          "entity_id": "Seleccione los reproductores para hacer scrobble (ordenados por prioridad)",
-          "check_entity": "Opcional: solo hacer scrobble si TODAS las entidades seleccionadas son «positivas» (persona=en casa, interruptor=encendido, etc.)",
-          "provider_filter_mode": "Filtro de proveedores de Music Assistant",
-          "provider_filter_list": "Proveedores de Music Assistant a filtrar (p. ej. Tidal)",
-          "all_players": "Hacer scrobble desde TODOS los reproductores (ignora la selección de abajo)"
+      "reauth_confirm": {
+        "title": "Volver a conectar Last.fm",
+        "description": "Last.fm rechaza la sesión guardada. Sus escuchas se conservan y se enviarán cuando su cuenta vuelva a estar conectada."
+      }
+    },
+    "abort": {
+      "cannot_connect": "No se pudo contactar con el servicio. Compruebe la dirección e inténtelo de nuevo.",
+      "reauth_successful": "Su cuenta de Last.fm está conectada de nuevo."
+    }
+  },
+  "config_subentries": {
+    "destination": {
+      "entry_type": "Destino",
+      "initiate_flow": {
+        "user": "Añadir un destino"
+      },
+      "step": {
+        "user": {
+          "title": "Añadir un destino",
+          "description": "Elija el servicio que también recibirá sus escuchas.",
+          "menu_options": {
+            "connect": "Conectar con Last.fm (recomendado)",
+            "listenbrainz": "ListenBrainz, Koito, Maloja o un servidor compatible",
+            "librefm": "Libre.fm"
+          }
         },
-        "description": "Proporcione sus propias credenciales de API de Last.fm. Cree una app en {api_account_url} para obtener una clave y un secreto de API, y luego genere una clave de sesión."
+        "connect": {
+          "title": "Conectar con Last.fm",
+          "description": "1. Abra este enlace y haga clic en «Sí, permitir acceso»: {auth_url}\n\n2. Vuelva aquí y envíe para terminar. Su sesión de Last.fm nunca caduca, así que solo lo hace una vez."
+        },
+        "listenbrainz": {
+          "title": "Conectar ListenBrainz o un servidor compatible",
+          "description": "Para ListenBrainz, conserve la dirección y copie su token desde {token_url}. Para Koito o Maloja, introduzca la dirección de su servidor (por ejemplo {example_url}) y una clave API creada en él.",
+          "data": {
+            "url": "Dirección del servidor",
+            "token": "Token de usuario"
+          }
+        },
+        "librefm": {
+          "title": "Conectar con Libre.fm",
+          "description": "Su contraseña solo se usa para abrir una sesión y no se guarda.",
+          "data": {
+            "username": "Nombre de usuario",
+            "password": "Contraseña"
+          }
+        },
+        "filter": {
+          "title": "Proveedores de Music Assistant",
+          "description": "Elija qué proveedores de Music Assistant se envían a este destino. Por ejemplo, excluya Tidal de Last.fm si Tidal ya hace scrobble allí por su cuenta.",
+          "data": {
+            "provider_filter_mode": "Filtro de proveedores de Music Assistant",
+            "provider_filter_list": "Proveedores de Music Assistant a filtrar (p. ej. Tidal)"
+          }
+        },
+        "reconfigure": {
+          "title": "Cambiar este destino",
+          "menu_options": {
+            "filter": "Proveedores de Music Assistant",
+            "reconnect": "Volver a conectar la cuenta"
+          }
+        }
+      },
+      "error": {
+        "auth_failed": "Autorización fallida. Asegúrese de haber hecho clic en «Sí, permitir acceso» en la página de Last.fm y vuelva a enviar.",
+        "cannot_connect": "No se pudo contactar con el servicio. Compruebe la dirección e inténtelo de nuevo.",
+        "invalid_token": "Este token fue rechazado.",
+        "invalid_auth": "Nombre de usuario o contraseña incorrectos."
+      },
+      "abort": {
+        "cannot_connect": "No se pudo contactar con el servicio. Compruebe la dirección e inténtelo de nuevo.",
+        "already_configured": "Esta cuenta ya está conectada."
       }
     }
   },
@@ -60,15 +144,26 @@
         "title": "Editar LastFM Scrobbler",
         "data": {
           "scrobble_percentage": "Hacer scrobble tras reproducir este porcentaje de la duración de la pista.",
-          "update_now_playing": "Marque para actualizar también la info «reproduciendo ahora» en last.fm",
+          "update_now_playing": "Actualizar también la información «en reproducción»",
           "entity_id": "Seleccione los reproductores para hacer scrobble (ordenados por prioridad)",
           "check_entity": "Opcional: solo hacer scrobble si TODAS las entidades seleccionadas son «positivas» (persona=en casa, interruptor=encendido, etc.)",
-          "provider_filter_mode": "Filtro de proveedores de Music Assistant",
+          "personal_players": "Opcional: reproductores personales (teléfono, auriculares...), que siempre hacen scrobble sin importar las entidades anteriores",
+          "provider_filter_mode": "Filtro de proveedores de Music Assistant (solo para la cuenta de Last.fm de este scrobbler)",
           "provider_filter_list": "Proveedores de Music Assistant a filtrar (p. ej. Tidal)",
           "all_players": "Hacer scrobble desde TODOS los reproductores (ignora la selección de abajo)"
         },
-        "description": "Cambie el comportamiento de este scrobbler. Su conexión con Last.fm permanece igual."
+        "description": "Cambie el comportamiento de este scrobbler. Sus cuentas se mantienen igual."
       }
+    }
+  },
+  "issues": {
+    "destination_auth": {
+      "title": "Hay que volver a conectar {name}",
+      "description": "{name} rechaza las credenciales guardadas del scrobbler «{entry}». Sus escuchas se conservan y se enviarán cuando vuelva a conectarlo: abra la página de la integración y reconfigure este destino."
+    },
+    "mass_duplicates": {
+      "title": "Music Assistant también hace scrobble de sus escuchas",
+      "description": "Music Assistant envía las mismas escuchas al mismo servicio con: {plugins}. Por eso, las pistas reproducidas con Music Assistant se cuentan dos veces.\n\nDesactive este complemento en los ajustes de Music Assistant o, si prefiere conservarlo, excluya los reproductores de Music Assistant de este scrobbler. Puede ignorar este aviso si usan cuentas diferentes."
     }
   },
   "selector": {

@@ -1,133 +1,85 @@
-# LastFM Scrobbler Integration for Home Assistant
+# LastFM Scrobbler for Home Assistant
 
-The LastFM Scrobbler integration allows tracks played on selected media players to be scrobbled directly to a user's Last.fm account. This document provides instructions on how to set up and use the LastFM Scrobbler integration with Home Assistant.
+Scrobble what plays on your Home Assistant media players to **Last.fm**, **ListenBrainz**, **Libre.fm**, or your own **Koito** or **Maloja** server, to one of them or to all of them at once.
 
-## Prerequisites
-
-### Home Assistant Installation
-
-- Ensure that you have a working installation of Home Assistant.
-
-### HACS (Home Assistant Community Store)
-
-- Install HACS following the [official instructions](https://hacs.xyz/docs/installation/installation).
-
-### Last.fm Account
-
-- A valid Last.fm account is required. Create one [here](https://www.last.fm/join) if you don't have one.
-- Obtain your API Key and API Secret by creating a new API application on Last.fm [here](https://www.last.fm/api/account/create).
-
-## Obtaining the Session Key
-
-### Python Installation
-
-Install Python from the [official Python website](https://www.python.org/downloads/). Ensure you have Python 3.x installed on your machine.
-
-### Obtaining Session Key Script
-
-1. Install the `pylast` library using pip:
-
-   ```bash
-   pip install pylast
-   ```
-
-2. Create a new Python script get_session_key.py with the following content, replacing "your_lastfm_api_key" and "your_lastfm_api_secret" with your actual Last.fm API Key and API Secret:
-
-   ```python
-   import pylast
-   import getpass
-
-   API_KEY = "your_lastfm_api_key"
-   API_SECRET = "your_lastfm_api_secret"
-
-   username = input("Enter your Last.fm username: ")
-   password = getpass.getpass("Enter your Last.fm password: ")
-   password_hash = pylast.md5(password)
-
-   network = pylast.LastFMNetwork(api_key=API_KEY, api_secret=API_SECRET,
-                                  username=username, password_hash=password_hash)
-   session_key = network.session_key
-   print(f"Your Session Key: {session_key}")
-   ```
-
-3. Run the script in your terminal or command prompt:
-
-   ```bash
-   python get_session_key.py
-   ```
-
-4. Follow the prompts to enter your Last.fm username and password. The script will display your session key.
+- **Counts what you really listened to.** Listening time is measured: skipping ahead does not count, pausing and resuming is still one listen, and playing a track again counts again.
+- **One playback, one scrobble.** The same music often shows up on several entities (Music Assistant, a universal player, a Plex client...). The integration follows the track, not the entities.
+- **Nothing is lost.** When a service is down, listens are saved, survive a restart, and are sent later with their original time.
+- **Only when you want.** Scrobble only when you are home, or when a switch is on.
 
 ## Installation
 
-### Via HACS with Custom Repository (Recommended)
+Requires Home Assistant 2025.6 or later.
 
-1. Ensure you have [HACS](https://hacs.xyz/docs/installation/installation) installed in your Home Assistant instance.
-2. Go to HACS -> Integrations -> ... (three dots in the top right corner) -> Custom repositories.
-3. Add the repository URL: `https://github.com/valentin-gosselin/lastfm-scrobbler-ha-integration`, with the category: Integration.
-4. Click on "Add".
-5. Now you should see the LastFM Scrobbler Integration available in HACS under "Integrations".
-6. Click on it and then click on "Install".
-7. Restart Home Assistant to load the new integration.
+### With HACS (recommended)
 
-### Manual Installation
+1. In [HACS](https://hacs.xyz/), open the menu in the top right corner, then **Custom repositories**.
+2. Add `https://github.com/valentin-gosselin/lastfm-scrobbler-ha-integration` with the type **Integration**.
+3. Install **LastFM Scrobbler**, then restart Home Assistant.
 
-1. Clone or download this GitHub repository.
-2. Copy the `lastfm_scrobbler` directory from the repository to your `config/custom_components` directory in your Home Assistant configuration directory.
-3. Restart Home Assistant to load the new integration.
+### Manually
 
-## Configuration
+Copy `custom_components/lastfm_scrobbler` to the `custom_components` directory of your configuration, then restart Home Assistant.
 
+## Setup
 
+Go to **Settings > Devices & services > Add integration** and search for **LastFM Scrobbler**. Choose your first destination:
 
-### Migration from YAML (Important!)
-As of version **1.3.0**, configuration via `configuration.yaml` is no longer supported. You must delete any `lastfm_scrobbler` entries in your `configuration.yaml` file and migrate to the GUI-based ConfigFlow.
+| Destination | What you need |
+| --- | --- |
+| Last.fm | Authorize the integration on last.fm, there is nothing to create or copy. |
+| ListenBrainz | The user token from your [ListenBrainz settings](https://listenbrainz.org/settings/). |
+| Koito, Maloja | The address of your server (for example `http://192.168.1.10:4110`) and an API key created there. |
+| Libre.fm | Your username and password. The password is used once and is not stored. |
 
-1. Remove the old YAML configuration:
-   ```yaml
-   # Remove this from your configuration.yaml
-   lastfm_scrobbler:
-     API_KEY: !secret API_KEY
-     API_SECRET: !secret API_SECRET
-     SESSION_KEY: !secret SESSION_KEY
+If you prefer to use your own Last.fm API application, choose **Advanced**.
 
-2. Restart Home Assistant to apply the removal.
+### Send to several services
 
-### New Configuration via GUI
+On the page of the integration, use **Add destination** on your scrobbler. Each destination has its own queue: one being down does not delay the others.
 
-1. Go to **Settings** -> **Devices & Services** in Home Assistant.
-2. Click **Add Integration** and search for **LastFM Scrobbler**.
-3. Follow the on-screen prompts to:
-   - Provide your Last.fm API credentials (API Key, API Secret, and Session Key).
-   - Configure your scrobbler's behavior, including the percentage of the track to scrobble, and whether to update "Now Playing".
-   - Select one or more media players to scrobble from.
-   - Optionally, set up entity conditions (`check_entities`) to control when scrobbling is allowed (e.g., only when you're home or a specific switch is on).
+## Options
 
-4. Repeat these steps for each additional Last.fm account or source configuration.
+| Option | Effect |
+| --- | --- |
+| Percentage | Share of the track to listen to before it counts. Four minutes are always enough, and tracks of 30 seconds or less never count, as Last.fm asks. |
+| Now playing | Also show the current track on your profile. |
+| All players | Follow every media player. Only music is scrobbled, and the track being followed is kept until it ends. |
+| Media players | Players to follow otherwise. When several are playing, the first one in the list wins. |
+| Conditions | Scrobble only when all these entities agree: a person is home, a switch, an input boolean or a binary sensor is on. Time spent while they do not is not counted. |
+| Personal players | Players only you listen to, such as your phone. They count even when the conditions are not met. |
+| Provider filter | Music Assistant providers to exclude, or the only ones to keep, **for each destination**. |
 
----
+### Tracks counted twice?
 
-## Usage
+This integration sends each listen once, but other tools may scrobble the same music to the same account:
 
-Once the integration is set up:
-- Simply play music on any of the configured media players.
-- The integration will scrobble tracks automatically to Last.fm according to the settings you defined in ConfigFlow.
+- **Music Assistant** has its own scrobbling plugins. Home Assistant shows a repair notice when one of them sends to the same service as this integration.
+- **Plex** scrobbles by itself when it is linked to your Last.fm account, including what other players report to it.
+- **Streaming services** such as Tidal can be linked to Last.fm too. Their own apps then scrobble, but not necessarily what Music Assistant plays from them.
 
-### Entity Conditions (`check_entities`)
-- Use `check_entities` to control scrobbling with automation-friendly entities, such as:
-  - **Persons**: Only scrobble when specific people are home (`person.my_name == "home"`).
-  - **Switches**: Activate or deactivate scrobbling via a toggle switch (`switch.scrobble_toggle`).
-  - **Input booleans**: Use automations to turn scrobbling on or off.
+The [applications page](https://www.last.fm/settings/applications) of Last.fm lists what is connected to your account, and when it was last used. Keep only one tool for each source of music. If you would rather keep the other one, exclude its provider from the destination concerned with the provider filter.
+
+## The scrobbler entity
+
+Each scrobbler has a `media_player` entity showing the track it is following. Its attributes give the last track that counted (`last_scrobble`) and the number of listens waiting for a service (`pending_scrobbles`).
 
 ## Troubleshooting
 
-If scrobbling isn't working as expected, check the Home Assistant logs for any errors related to the LastFM Scrobbler integration. Filter the logs using keywords such as "scrobble" to quickly identify relevant entries.
-
-You can also set the log level to `debug` for this integration in your `configuration.yaml` to get more detailed log messages:
+Enable debug logs, then look for `lastfm_scrobbler`:
 
 ```yaml
 logger:
   default: info
   logs:
     custom_components.lastfm_scrobbler: debug
+```
+
+When reporting a wrong artist or title, please include the attributes of your media player while the track is playing (**Developer tools > States**).
+
+## Development
+
+```bash
+pip install pytest-homeassistant-custom-component pylast
+pytest
 ```
