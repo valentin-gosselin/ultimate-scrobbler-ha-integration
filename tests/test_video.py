@@ -104,6 +104,7 @@ async def test_plex_episode_resolved_on_the_server(hass, freezer, trakt, plex):
     ]
     assert trakt.posted("/sync/history") == []
 
+    await wait(hass, freezer, 2140)
     show(hass, position=2200, media_duration=2700, **PLEX_EPISODE)
     await wait(hass, freezer, 10)
     sent = trakt.posted("/sync/history")
@@ -145,6 +146,7 @@ async def test_plex_movie_without_a_server_is_found_by_title_and_year(
     assert hass.states.get(SCROBBLER).attributes["media_title"] == (
         "The Devil Wears Prada 2"
     )
+    await wait(hass, freezer, 5940)
     show(hass, position=6000, media_duration=7200, **PLEX_MOVIE)
     await wait(hass, freezer, 10)
     assert trakt.posted("/sync/history")[0]["movies"][0]["ids"] == {
@@ -162,6 +164,7 @@ async def test_plex_episode_without_a_server_is_found_by_show_season_episode(
     await setup_video(hass)
     show(hass, media_duration=2700, **PLEX_EPISODE)
     await wait(hass, freezer, 70)
+    await wait(hass, freezer, 2140)
     show(hass, position=2200, media_duration=2700, **PLEX_EPISODE)
     await wait(hass, freezer, 10)
     assert trakt.posted("/sync/history") == [

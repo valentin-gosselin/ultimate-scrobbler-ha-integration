@@ -223,6 +223,7 @@ async def test_playback_reported_by_an_automation(hass, freezer, trakt):
     await call(DOMAIN, "report_playback", {"state": "playing", "position": 0} | report, blocking=True)
     await wait(hass, freezer, 70)
     assert hass.states.get(SCROBBLER).attributes["media_series_title"] == "Dark"
+    await wait(hass, freezer, 2420)
     await call(DOMAIN, "report_playback", {"state": "playing", "position": 2500} | report, blocking=True)
     await wait(hass, freezer, 10)
     assert len(trakt.posted("/sync/history")) == 1

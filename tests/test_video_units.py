@@ -267,3 +267,23 @@ def test_music_and_youtube_are_ignored():
     ):
         assert read_player("media_player.a", "playing", attributes, 0) is None
     assert read_player("media_player.a", "idle", {"media_title": "x"}, 0) is None
+
+
+def test_skipping_to_the_end_after_a_minute_is_not_watching():
+    tracker = Tracker(80)
+    assert watch(tracker, FILM, 0, 70, 0) == []
+    # From the first minute straight to the last ten.
+    assert watch(tracker, FILM, 80, 600, 5400) == []
+
+
+def test_skipping_credits_and_a_recap_still_counts():
+    tracker = Tracker(80)
+    assert watch(tracker, FILM, 0, 2000, 0) == []
+    assert len(watch(tracker, FILM, 2010, 4300, 2600)) == 1
+
+
+def test_player_starting_at_zero_before_resuming_where_one_stopped():
+    """The first part was seen another day, or before Home Assistant knew."""
+    tracker = Tracker(80)
+    assert watch(tracker, FILM, 0, 10, 0) == []
+    assert len(watch(tracker, FILM, 20, 1500, 3600)) == 1

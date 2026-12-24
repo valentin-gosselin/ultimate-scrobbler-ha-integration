@@ -1,8 +1,12 @@
 """Decide what was watched, independently of Home Assistant.
 
 Unlike music, a film is often watched in several sittings, so what counts is
-the position reached. Measured time is only a guard: jumping to the end to
-find where one stopped does not make a film watched.
+the position reached, wherever the viewing started: the beginning may have
+been seen another day, or before Home Assistant knew about it. Measured time
+is the guard: at least half of what lies between the position the viewing
+started at and the position reached must have been spent watching, so that
+skipping to the end does not make a film watched. A jump during the first
+minute is taken for the search of where one had stopped.
 
 The same playback may show up on several players (a Cast device and the Plex
 client on it): it is followed once. Two different items on two players are both
@@ -25,8 +29,12 @@ MIN_EPISODE_SECONDS = 60
 MIN_MOVIE_SECONDS = 300
 # A gap between two observations longer than this is not watching time.
 MAX_STEP_SECONDS = 60
-# Time really spent watching before the position is trusted, at most.
+# Time really spent watching before the position is trusted, at most. Until
+# then, the viewing is considered to start wherever the player is taken.
 MIN_WATCHED_SECONDS = 60
+# Share of the distance covered since the viewing started that must have been
+# watched: room for skipped credits and recaps, not for skipping the film.
+MIN_WATCHED_SHARE = 0.5
 # A paused item is forgotten after this long without being seen.
 RESUME_SECONDS = 4 * 3600
 # Position under which an item that already counted is being watched again.
@@ -127,8 +135,11 @@ class Tracker:
                 session.position = item.position
             elif moved and session.position is not None:
                 session.position += step
-            if session.first_position is None:
-                session.first_position = session.position
+            if session.position is not None and (
+                session.first_position is None
+                or session.watched < MIN_WATCHED_SECONDS
+            ):
+                session.first_position = max(session.position - session.watched, 0)
             session.duration = item.duration or session.duration or item.media.runtime
             session.playing = item.playing
             session.last_seen = now
@@ -191,6 +202,9 @@ class Tracker:
         if session.position < needed:
             return
         if session.watched < min(MIN_WATCHED_SECONDS, needed / 2):
+            return
+        covered = session.position - (session.first_position or 0)
+        if session.watched < covered * MIN_WATCHED_SHARE:
             return
         session.counted = True
         resumed_after = (session.first_position or 0) >= needed
