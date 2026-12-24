@@ -25,7 +25,7 @@ def video_data(**changes):
     return {
         "kind": "video",
         "client_id": "id",
-        "client_secret": "secret",
+        "client_secret": "trakt-app-secret",
         "access_token": "access-1",
         "refresh_token": "refresh-1",
         "created_at": time.time(),
@@ -53,12 +53,19 @@ class FakeTrakt:
         self.tokens = 1
         self.refresh_status = 200
         self.refreshes = []
+        # Whether the user typed the device code on the website.
+        self.authorized = False
+        self.post_answers = {}
         everything = re.compile(r"https://api\.trakt\.tv/.*")
         mock.get(everything, side_effect=self._handle)
         mock.post(everything, side_effect=self._handle)
 
     def posted(self, path):
-        return [body for method, called, body in self.calls if called == path]
+        return [
+            body
+            for method, called, body in self.calls
+            if method == "POST" and called == path
+        ]
 
     def paths(self, method="GET"):
         return [called for used, called, _ in self.calls if used == method]
@@ -81,12 +88,40 @@ class FakeTrakt:
                     "expires_in": 7 * 86400,
                 },
             )
+        if path == "/oauth/device/code":
+            return self._answer(
+                method,
+                url,
+                200,
+                {
+                    "device_code": f"device-{self.tokens}",
+                    "user_code": "ABCD1234",
+                    "verification_url": "https://trakt.tv/activate",
+                    "expires_in": 600,
+                    "interval": 5,
+                },
+            )
+        if path == "/oauth/device/token":
+            if not self.authorized:
+                return self._answer(method, url, self.status or 400, {})
+            return self._answer(
+                method,
+                url,
+                200,
+                {
+                    "access_token": "access-1",
+                    "refresh_token": "refresh-1",
+                    "created_at": int(time.time()),
+                    "expires_in": 7 * 86400,
+                },
+            )
         self.calls.append((method.upper(), path, data))
         status = self.statuses.get(path, self.status)
         if status:
             return self._answer(method, url, status, {})
-        if path in self.answers:
-            answer = self.answers[path]
+        answers = self.answers if method.upper() == "GET" else self.post_answers
+        if path in answers:
+            answer = answers[path]
             return self._answer(
                 method, url, 200, answer(url) if callable(answer) else answer
             )

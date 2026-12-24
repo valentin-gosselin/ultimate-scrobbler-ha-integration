@@ -217,6 +217,8 @@ class VideoScrobbler:
             self.client, self.plex, self.identifier, since, dry_run
         )
         newest = summary.pop("newest")
+        # Plex may have just been found again.
+        self._async_notify(force=True)
         if newest and not dry_run and not summary["errors"]:
             if not self.last_sync or newest > self.last_sync:
                 self.last_sync = newest

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import logging
+import time
 import uuid
 from collections.abc import Mapping
 from typing import Any
@@ -70,6 +71,8 @@ PLAYERS = EntitySelector(
         filter=EntityFilterSelectorConfig(domain="media_player"), multiple=True
     )
 )
+# How long a Plex PIN is trusted to be still valid.
+PIN_SECONDS = 600
 PLEX_KEYS = (
     CONF_PLEX_SERVER_URL,
     CONF_PLEX_TOKEN,
@@ -213,6 +216,7 @@ class PlexSteps:
     hass: HomeAssistant
     _plex: dict[str, Any]
     _pin: tuple[int, str] | None = None
+    _pin_made = 0.0
     _servers: list[dict[str, Any]]
     _libraries: dict[str, str]
 
@@ -242,10 +246,12 @@ class PlexSteps:
                 self._plex[CONF_PLEX_TOKEN] = token
                 return await self.async_step_plex_server()
             errors["base"] = "plex_not_authorized_yet"
-            # A PIN is only good for a few minutes: offer a new link.
-            self._pin = None
+            if time.monotonic() - self._pin_made > PIN_SECONDS:
+                # Too old to be accepted: offer a new link.
+                self._pin = None
         if self._pin is None:
             self._pin = await plex.async_create_pin(session, client_id)
+            self._pin_made = time.monotonic()
             if self._pin is None:
                 return self.async_abort(reason="cannot_connect")
         return self.async_show_form(
@@ -427,10 +433,7 @@ class VideoSetupSteps(TraktSteps, PlexSteps):
         if user_input is not None:
             self._video_name = user_input.pop(CONF_NAME)
             self._video |= _behaviour(user_input)
-            return self.async_show_menu(
-                step_id="plex",
-                menu_options=["plex_sign_in", "plex_manual", "plex_skip"],
-            )
+            return await self.async_step_plex()
         return self.async_show_form(
             step_id="video_behaviour",
             data_schema=vol.Schema(
@@ -439,6 +442,12 @@ class VideoSetupSteps(TraktSteps, PlexSteps):
                     **_behaviour_schema({}, new=True),
                 }
             ),
+        )
+
+    async def async_step_plex(self, user_input: dict[str, Any] | None = None):
+        """Offer to connect a Plex server."""
+        return self.async_show_menu(
+            step_id="plex", menu_options=["plex_sign_in", "plex_manual", "plex_skip"]
         )
 
     async def async_step_plex_skip(self, user_input: dict[str, Any] | None = None):
@@ -482,6 +491,10 @@ class VideoOptionsFlow(PlexSteps, OptionsFlow):
         return self.async_create_entry(data=dict(self.config_entry.options))
 
     async def async_step_init(self, user_input: dict[str, Any] | None = None):
+        """Start with the menu."""
+        return await self.async_step_video()
+
+    async def async_step_video(self, user_input: dict[str, Any] | None = None):
         """Choose what to change."""
         from .takeover import can_undo  # noqa: PLC0415
 

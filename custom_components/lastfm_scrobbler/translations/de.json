@@ -8,7 +8,7 @@
       "invalid_auth": "Benutzername oder Passwort falsch.",
       "code_expired": "This code is no longer valid. Here is a new one.",
       "not_authorized_yet": "Trakt has not received the code yet. Enter it on the Trakt page, then submit again.",
-      "plex_not_authorized_yet": "Plex has not confirmed yet. Open the new link, sign in, then submit again.",
+      "plex_not_authorized_yet": "Plex has not confirmed yet. Open the link, sign in, then submit again.",
       "plex_cannot_connect": "The Plex server could not be reached. Check the address and try again."
     },
     "step": {
@@ -250,7 +250,7 @@
   "options": {
     "title": "Ultimate Scrobbler",
     "error": {
-      "plex_not_authorized_yet": "Plex has not confirmed yet. Open the new link, sign in, then submit again.",
+      "plex_not_authorized_yet": "Plex has not confirmed yet. Open the link, sign in, then submit again.",
       "plex_cannot_connect": "The Plex server could not be reached. Check the address and try again."
     },
     "step": {

@@ -1,6 +1,6 @@
 """Movies and shows in a running Home Assistant."""
 
-from unittest.mock import patch
+from unittest.mock import MagicMock, patch
 
 import pytest
 from homeassistant.config_entries import ConfigEntryState
@@ -52,9 +52,15 @@ def plex():
     FakePlexServer.rows = []
     FakePlexServer.error = None
     FakePlexServer.history_calls = []
+    def reachable(address, timeout=None):
+        if address[0] != "192.168.1.2":
+            raise OSError("unreachable")
+        return MagicMock()
+
     with (
         patch("plexapi.server.PlexServer", FakePlexServer),
         patch("plexapi.myplex.MyPlexAccount", FakeAccount),
+        patch("socket.create_connection", reachable),
     ):
         yield FakePlexServer
 
