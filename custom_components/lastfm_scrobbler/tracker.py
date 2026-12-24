@@ -224,11 +224,15 @@ def _restarted(session: _Session, seen: Observation) -> bool:
 
 
 def _merge(old: Track, new: Track) -> Track:
-    """Keep the most complete metadata between two views of a track."""
+    """Complete the metadata of a track with its latest view.
+
+    The latest value wins: players often publish the new title first, next to
+    the album and the duration of the previous track, and correct them after.
+    """
     return Track(
         artist=old.artist,
         title=old.title,
-        album=old.album or new.album,
-        album_artist=old.album_artist or new.album_artist,
-        duration=old.duration or new.duration,
+        album=new.album or old.album,
+        album_artist=new.album_artist or old.album_artist,
+        duration=new.duration or old.duration,
     )

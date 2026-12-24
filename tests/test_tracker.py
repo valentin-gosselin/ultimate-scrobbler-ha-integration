@@ -203,3 +203,32 @@ def test_mirror_listed_before_an_excluded_source_is_not_scrobbled():
             Observation("tidal", track(), elapsed, allowed=False),
         )
     assert sim.listens == []
+
+
+def test_title_published_before_the_rest():
+    """The album and the duration of the previous track stay for a moment."""
+    sim = Sim()
+    sim.play(track("Long", 600, "Long album"), 300)
+    sim.step(Observation("hifi", track("Short", 600, "Long album"), 0), seconds=1)
+    sim.play(track("Short", 200, "Short album"), 190)
+    assert [(item.track.title, item.track.album, item.track.duration) for item in sim.listens] == [
+        ("Long", "Long album", 600),
+        ("Short", "Short album", 200),
+    ]
+
+
+def test_duration_arriving_after_the_track_counted_changes_nothing():
+    sim = Sim()
+    sim.play(track(duration=None), 40)
+    sim.play(track(duration=200), 150, start=50)
+    assert len(sim.listens) == 1
+
+
+def test_mirror_without_album_does_not_erase_it():
+    sim = Sim()
+    for elapsed in range(0, 130, 10):
+        view = track() if elapsed % 20 else track(album=None, duration=None)
+        sim.step(Observation("hifi", view, elapsed))
+    assert [(item.track.album, item.track.duration) for item in sim.listens] == [
+        ("Pablo Honey", 240)
+    ]
