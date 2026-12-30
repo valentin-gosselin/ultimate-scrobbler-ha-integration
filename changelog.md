@@ -2,6 +2,11 @@
 
 All notable changes to this project will be documented in this file.
 
+## [2.0.1] - 2026-12-30
+
+### Fixed
+- **The provider filter now works on tracks saved in the Music Assistant library** (#26). Music Assistant shows them as `library://...` wherever they are played from, so a blocked provider such as Spotify or Tidal was still scrobbled. The filter now uses the provider the queue is really streaming from.
+
 ## [2.0.0] - 2026-12-24
 
 LastFM Scrobbler becomes **Ultimate Scrobbler**: the same integration, rewritten from the ground up, which now also scrobbles movies and shows to Trakt. Existing scrobblers keep their Last.fm account, their options and their entity, with nothing to do. The domain, the folder and the entity ids do not change. The repository is renamed, and GitHub redirects the old address.

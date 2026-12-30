@@ -4,7 +4,8 @@ from __future__ import annotations
 
 import logging
 import time
-from collections.abc import Callable, Coroutine
+from collections.abc import Callable, Coroutine, Mapping
+from dataclasses import replace
 from datetime import datetime, timedelta
 from typing import Any
 
@@ -232,7 +233,14 @@ class Scrobbler:
                 music_only=self._all_players,
             )
             if observation:
-                seen.append(observation)
+                seen.append(
+                    replace(
+                        observation,
+                        stream_provider=mass_stream_provider(
+                            self.hass, state.attributes
+                        ),
+                    )
+                )
         return seen
 
     @callback
@@ -338,6 +346,29 @@ def mass_providers(hass: HomeAssistant) -> list[Any]:
             # Not loaded, or a version of the integration built differently.
             continue
     return providers
+
+
+def mass_stream_provider(
+    hass: HomeAssistant, attributes: Mapping[str, Any]
+) -> str | None:
+    """Return the provider a Music Assistant player is streaming from.
+
+    The state of the player does not tell it for a track of the library.
+    """
+    queue_id = attributes.get("active_queue")
+    content_id = attributes.get("media_content_id")
+    if not queue_id or not content_id:
+        return None
+    for entry in hass.config_entries.async_entries(MASS_DOMAIN):
+        try:
+            item = entry.runtime_data.mass.player_queues.get(queue_id).current_item
+            # The queue may already be on the next track.
+            if item.uri == content_id:
+                return item.streamdetails.provider.strip().lower() or None
+        except AttributeError:
+            # Another server, nothing streamed yet, or a different version.
+            continue
+    return None
 
 
 def _create_destination(hass: HomeAssistant, data: dict[str, Any]) -> Destination:

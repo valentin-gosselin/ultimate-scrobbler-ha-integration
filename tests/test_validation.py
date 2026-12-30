@@ -41,7 +41,7 @@ def test_manifest_is_what_existing_installations_expect():
     manifest = load("manifest.json")
     assert manifest["domain"] == "lastfm_scrobbler"
     assert manifest["name"] == "Ultimate Scrobbler"
-    assert manifest["version"] == "2.0.0"
+    assert manifest["version"] == "2.0.1"
     assert manifest["config_flow"] is True
     # Nothing new is installed for people who only scrobble music.
     assert manifest["requirements"] == ["pylast"]

@@ -204,6 +204,39 @@ async def test_tidal_skipped_for_lastfm_only(hass, freezer, lastfm, aioclient_mo
     assert [item["title"] for item in lastfm.scrobbles] == ["Local"]
 
 
+@pytest.mark.parametrize(
+    ("mode", "listed", "streamed", "scrobbled"),
+    [
+        ("blocklist", "spotify", "spotify--AbC", False),
+        ("blocklist", "spotify--AbC", "spotify--AbC", False),
+        ("blocklist", "spotify", "filesystem_local--X", True),
+        ("blocklist", "library", "spotify--AbC", False),
+        ("allowlist", "spotify", "spotify--AbC", True),
+        ("allowlist", "spotify", "filesystem_local--X", False),
+        ("blocklist", "spotify", None, True),
+    ],
+)
+async def test_filter_on_a_track_of_the_library(
+    hass, freezer, lastfm, mode, listed, streamed, scrobbled
+):
+    """The player says "library", the queue knows the real provider (#26)."""
+    uri = "library://track/300"
+    details = SimpleNamespace(provider=streamed) if streamed else None
+    queue = SimpleNamespace(
+        current_item=SimpleNamespace(uri=uri, streamdetails=details)
+    )
+    mass = MockConfigEntry(domain="music_assistant")
+    mass.runtime_data = SimpleNamespace(
+        mass=SimpleNamespace(providers=[], player_queues={"q": queue})
+    )
+    mass.add_to_hass(hass)
+    await setup(hass, provider_filter_mode=mode, provider_filter_list=[listed])
+    play(hass, media_content_id=uri, active_queue="q", mass_player_type="player")
+    await wait(hass, freezer, 120)
+    assert bool(lastfm.scrobbles) is scrobbled
+    assert bool(lastfm.playing) is scrobbled
+
+
 async def test_outage_survives_a_reload(
     hass, freezer, lastfm, aioclient_mock, hass_storage
 ):

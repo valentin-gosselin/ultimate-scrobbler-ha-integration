@@ -13,7 +13,7 @@ from .const import OLD_DOMAIN
 _LOGGER = logging.getLogger(__name__)
 
 URL = f"/{DOMAIN}/trakt-card.js"
-VERSION = "2.0.0"
+VERSION = "2.0.1"
 SERVED = f"{DOMAIN}_card_served"
 
 

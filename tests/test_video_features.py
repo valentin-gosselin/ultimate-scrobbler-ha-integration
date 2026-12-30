@@ -241,7 +241,7 @@ async def test_card_is_served_and_registered(hass, trakt, hass_client):
     entry = await setup_video(hass)
     # Ours is added, the one of the absent Trakt Scrobbler is cleaned up.
     assert [item["url"] for item in resources.async_items()] == [
-        "/lastfm_scrobbler/trakt-card.js?v=2.0.0"
+        "/lastfm_scrobbler/trakt-card.js?v=2.0.1"
     ]
     client = await hass_client()
     response = await client.get("/lastfm_scrobbler/trakt-card.js")

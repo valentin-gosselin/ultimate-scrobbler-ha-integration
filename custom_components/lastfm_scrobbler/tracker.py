@@ -81,6 +81,9 @@ class Observation:
     allowed: bool = True
     # Music Assistant provider the track comes from, when known.
     provider: str | None = None
+    # Provider really streaming it: a track saved in the Music Assistant library
+    # only says "library" above, wherever it is played from.
+    stream_provider: str | None = None
     # True when the player looks stuck: any other player is preferred.
     stale: bool = False
     # True when "not allowed" is only a guess made without a duration: a view
@@ -163,9 +166,11 @@ class Tracker:
         session.position = leader.position
         session.player = leader.player
         session.providers |= {
-            item.provider
+            provider
             for item in seen
-            if item.provider and item.track.key == leader.track.key
+            if item.track.key == leader.track.key
+            for provider in (item.provider, item.stream_provider)
+            if provider
         }
         update.providers = session.providers
         # Metadata can be completed after the track started.
